@@ -80,22 +80,32 @@
     "title": "视频与网站",
     "items": [
       {
-        "id": "f1-driver-tree",
-        "type": "小玩意儿",
-        "title": "F1 车手实力关系树",
-        "summary": "用同队车手逐场比赛的积分对比，探索车手之间的胜负关系。",
-        "detail": "可按赛季、共同发车次数等条件筛选，并查看每条关系的逐场依据。间接关系仅用于探索比较路径。",
+        "id": "personal-site",
+        "type": "个人网站",
+        "title": "Mo_Han136 的博客",
+        "summary": "Mo_Han136 的个人网页，（尝试）用来整理笔记和个人作品。",
         "link": {
-          "href": "https://f1-driver-tree.fey-creek-7670.chatgpt.site/",
+          "href": "https://github.com/GoudoMahan/GoudoMahan.github.io",
+          "label": "查看 GitHub 仓库"
+        }
+      },
+      {
+        "id": "f1-driver-tree",
+        "type": "小玩意",
+        "title": "F1 车手实力关系图",
+        "summary": "同一车队的两名队友在同一赛季参加相同比赛的前提下，如果A的积分比B高，则认为A的能力比B强，那么是不是能结合 F1 历史数据生成一份车手能力递推图",
+        "detail": "图一乐",
+        "link": {
+          "href": "https://goudomahan.github.io/F1-driver-tree/",
           "label": "打开关系树"
         }
       },
       {
         "id": "f1-driver-age",
-        "type": "小玩意儿",
-        "title": "F1 车手生日与年龄图",
-        "summary": "把 2026 和 2027 赛季的车手按出生月份或车队分组，直观比较年龄分布。",
-        "detail": "可调整照片、排序、配色和画布布局。完成后可导出 PNG 或 JPEG 海报，也可用 JSON 保存和恢复自定义数据。",
+        "type": "小玩意",
+        "title": "F1 车手生日年龄图",
+        "summary": "直观比较 F1 车手年龄分布。",
+        "detail": "图一乐",
         "link": {
           "href": "https://goudomahan.github.io/F1driver-age/",
           "label": "打开年龄图"
@@ -103,23 +113,13 @@
       },
       {
         "id": "f1-fantasy-helper",
-        "type": "交互网站",
+        "type": "小玩意",
         "title": "F1 Fantasy Helper",
-        "summary": "查看 F1 Fantasy 积分和价格走势，对比车手并探索不同策略下的预测与示例阵容。",
-        "detail": "公开演示采用 2026 赛季静态数据快照，包含车手与车队历史数据、比赛数据覆盖情况和模型回测。",
+        "summary": "尝试探索 F1 Fantasy 策略",
+        "detail": "图一乐",
         "link": {
           "href": "https://goudomahan.github.io/F1_Fantasy_Helper/",
           "label": "打开公开演示"
-        }
-      },
-      {
-        "id": "personal-site",
-        "type": "个人网站",
-        "title": "Mo_Han136 的博客",
-        "summary": "用 Astro 和 Frosti 搭建，已通过 GitHub Pages 上线，用来整理学习笔记和 F1 随记。",
-        "link": {
-          "href": "https://github.com/GoudoMahan/GoudoMahan.github.io",
-          "label": "查看 GitHub 仓库"
         }
       }
     ]
