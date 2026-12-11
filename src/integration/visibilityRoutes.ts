@@ -81,7 +81,9 @@ export default function visibilityRoutes(): AstroIntegration {
                 resolveId(id) {
                   if (!id.startsWith(PAGE_PREFIX)) return null;
                   const resolved = `\0${id}`;
-                  return components.has(componentOf(resolved)) ? resolved : null;
+                  return components.has(componentOf(resolved))
+                    ? resolved
+                    : null;
                 },
                 load(id) {
                   if (!id.startsWith(RESOLVED_PREFIX)) return null;

@@ -1,20 +1,16 @@
 ---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { getChapters, statusBadgeClass, statusLabel } from "@utils/novelUtils";
 import { Icon } from "astro-icon/components";
 import Card from "@/components/temple/Card.astro";
 import {
-  PENDING_LABEL,
   chapterHref,
   getNovelWork,
   novelSeries,
+  PENDING_LABEL,
   workHref,
 } from "@/content/novel";
 import { isPathVisible } from "@/content/visibility";
-import BaseLayout from "@layouts/BaseLayout.astro";
-import {
-  getChapters,
-  statusBadgeClass,
-  statusLabel,
-} from "@utils/novelUtils";
 
 export async function getStaticPaths() {
   const chapters = await getChapters();
