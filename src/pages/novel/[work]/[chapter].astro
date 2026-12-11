@@ -1,0 +1,133 @@
+---
+import { Icon } from "astro-icon/components";
+import Card from "@/components/temple/Card.astro";
+import {
+  PENDING_LABEL,
+  chapterHref,
+  getNovelWork,
+  novelSeries,
+  workHref,
+} from "@/content/novel";
+import { isPathVisible } from "@/content/visibility";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import {
+  getChapters,
+  statusBadgeClass,
+  statusLabel,
+} from "@utils/novelUtils";
+
+export async function getStaticPaths() {
+  const chapters = await getChapters();
+  return chapters.map((chapter) => ({
+    params: {
+      work: chapter.data.work,
+      chapter: chapter.data.chapterId,
+    },
+    props: { chapter },
+  }));
+}
+
+const { chapter } = Astro.props;
+const work = getNovelWork(chapter.data.work);
+if (!work) {
+  throw new Error(`未知作品：${chapter.data.work}`);
+}
+const siblings = await getChapters(work.id);
+const index = siblings.findIndex(
+  (item) => item.data.chapterId === chapter.data.chapterId,
+);
+const previous = index > 0 ? siblings[index - 1] : undefined;
+const next = index < siblings.length - 1 ? siblings[index + 1] : undefined;
+const { Content } = await chapter.render();
+const isFull = chapter.data.status === "full";
+const description = `${work.title} ${chapter.data.label}：${chapter.data.title}（${statusLabel(chapter.data.status)}）`;
+---
+
+<BaseLayout
+  title={`${chapter.data.title}｜${work.title}`}
+  description={description}
+>
+  <Card class="px-5 py-6 sm:px-8 sm:py-7">
+    <nav aria-label="面包屑" class="breadcrumbs text-sm">
+      <ul>
+        {isPathVisible("/project") && <li><a href="/project/">作品</a></li>}
+        <li><a href="/novel/">专栏首页</a></li>
+        <li><a href={workHref(work)}>{work.title}</a></li>
+        <li>{chapter.data.label}</li>
+      </ul>
+    </nav>
+
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+      <span class="badge badge-primary">{work.worldline}</span>
+      <span class="badge badge-outline">{chapter.data.label}</span>
+      <span class={`badge ${statusBadgeClass(chapter.data.status)}`}>
+        {statusLabel(chapter.data.status)}
+      </span>
+    </div>
+
+    <h1 class="mt-3 text-2xl font-extrabold sm:text-3xl">{chapter.data.title}</h1>
+
+    {
+      !isFull && (
+        <div role="note" class="alert alert-warning mt-4 text-sm">
+          <Icon name="lucide:triangle-alert" class="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>
+            {chapter.data.status === "excerpt"
+              ? "本页是已核对的原文片段，不是完整章节。"
+              : "本页暂无正文。"}
+            完整版整理中。
+          </span>
+        </div>
+      )
+    }
+
+    {chapter.data.source && <p class="mt-3 text-sm text-base-content/70">来源：{chapter.data.source}</p>}
+    {chapter.data.note && <p class="mt-1 text-sm text-base-content/70">{chapter.data.note}</p>}
+  </Card>
+
+  <Card class="px-5 py-6 sm:px-8 sm:py-7">
+    {
+      chapter.data.status === "pending" ? (
+        <div class="rounded-lg border border-base-content/15 bg-base-200 p-6 text-center">
+          <p class="text-lg font-bold">{PENDING_LABEL}</p>
+          <p class="mt-2 text-sm text-base-content/75">
+            本章节正文尚未恢复，页面地址已固定，补充正文后直接在此更新。
+          </p>
+        </div>
+      ) : (
+        <div id="content" class="prose max-w-none prose-img:rounded-xl prose-img:mx-auto">
+          <Content />
+        </div>
+      )
+    }
+  </Card>
+
+  <Card class="px-5 py-6 sm:px-8 sm:py-7">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      {
+        previous ? (
+          <a href={chapterHref(work, previous.data.chapterId)} class="btn btn-ghost btn-sm">
+            <Icon name="lucide:arrow-left" class="h-4 w-4" aria-hidden="true" />
+            上一章：{previous.data.label}
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      <a href={workHref(work)} class="btn btn-outline btn-sm">返回《{work.title}》</a>
+      {
+        next ? (
+          <a href={chapterHref(work, next.data.chapterId)} class="btn btn-ghost btn-sm">
+            下一章：{next.data.label}
+            <Icon name="lucide:arrow-right" class="h-4 w-4" aria-hidden="true" />
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </div>
+    <p class="mt-4 text-sm text-base-content/70">
+      本页属于 {novelSeries.title} 中的《{work.title}》（{work.worldline}）。{work.disclaimer}
+    </p>
+  </Card>
+</BaseLayout>
