@@ -25,3 +25,9 @@ pnpm-debug.log*
 
 # pagefind
 public/pagefind/
+
+# local publish policy
+publish-policy.json
+
+# workbuddy local memory
+.workbuddy/
