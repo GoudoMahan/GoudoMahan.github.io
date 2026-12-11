@@ -9,6 +9,7 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import { generatePageLinks } from "@utils/blogUtils";
 import { getTagPaginationPaths } from "@utils/paginationUtils";
 import { Icon } from "astro-icon/components";
+import { isPathVisible } from "@/content/visibility";
 
 export async function getStaticPaths({ paginate }: { paginate: any }) {
   return getTagPaginationPaths({ paginate });
@@ -29,10 +30,12 @@ const pageLinks = generatePageLinks(totalPages);
         <h1 id="h1" class="text-2xl md:text-3xl font-bold">{params.tag}</h1>
         <div class="badge badge-secondary">{page.total} {page.total === 1 ? t("label.post") : t("label.posts")}</div>
       </div>
+{isPathVisible("/blog/tags") && (
       <a href="/blog/tags" class="btn btn-outline btn-sm gap-2">
         <Icon name="lucide:tag" class="w-4 h-4" />
         <span>{t("label.allTags")}</span>
       </a>
+      )}
     </div>
     <div class="divider my-2"></div>
     <p class="text-sm opacity-75">{t("label.tagDescription")}</p>

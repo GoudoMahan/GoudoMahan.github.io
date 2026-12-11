@@ -1,7 +1,7 @@
 import type { CollectionEntry } from "astro:content";
-import { getCollection } from "astro:content";
 import rss from "@astrojs/rss";
 import { SITE_DESCRIPTION, SITE_LANGUAGE, SITE_TAB, SITE_TITLE } from "@config";
+import { getAllPosts } from "@utils/blogUtils";
 import { marked } from "marked";
 
 function replacePath(content: string, siteUrl: string): string {
@@ -18,11 +18,8 @@ function replacePath(content: string, siteUrl: string): string {
 }
 
 export async function GET(context: any) {
-  const allPosts = await getCollection("blog");
-  // Filter out draft posts in production mode
-  const posts = import.meta.env.PROD
-    ? allPosts.filter((post: CollectionEntry<"blog">) => !post.data.draft)
-    : allPosts;
+  // 草稿与被隐藏的文章都不进入订阅源
+  const posts = await getAllPosts();
   const sortedPosts = posts.sort(
     (a: CollectionEntry<"blog">, b: CollectionEntry<"blog">) =>
       new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),

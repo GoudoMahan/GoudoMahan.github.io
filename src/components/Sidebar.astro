@@ -1,4 +1,5 @@
 ---
+import { isPathVisible, isVisible } from "@/content/visibility";
 import ProfileBar from "./sidebar/ProfileBar.astro";
 import SearchBar from "./sidebar/SearchBar.astro";
 import TOCBar from "./sidebar/TOCBar.astro";
@@ -17,13 +18,19 @@ interface Props {
 const { headings = [], showTOC = true } = Astro.props as Props;
 ---
 
-<div class="relative mb-4">
-  <ProfileBar />
-</div>
-<div class="relative mb-4">
-  <SearchBar />
-</div>
-<div class="md:sticky md:top-4">
-  <ToolBar />
-  <TOCBar headings={headings} showTOC={showTOC} />
-</div>
+{isVisible("widget:profile") && (
+  <div class="relative mb-4">
+    <ProfileBar />
+  </div>
+)}
+{isVisible("widget:search") && isPathVisible("/blog/search") && (
+  <div class="relative mb-4">
+    <SearchBar />
+  </div>
+)}
+{(isVisible("widget:toolbar") || isVisible("widget:toc")) && (
+  <div class="md:sticky md:top-4">
+    {isVisible("widget:toolbar") && <ToolBar />}
+    {isVisible("widget:toc") && <TOCBar headings={headings} showTOC={showTOC} />}
+  </div>
+)}

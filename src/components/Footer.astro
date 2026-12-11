@@ -2,18 +2,29 @@
 import { SITE_MENU, USER_FOOTER_SOCIAL_ICONS } from "@config";
 import { Icon } from "astro-icon/components";
 import { footer } from "@/content/site-pages.json";
+import {
+  isPathVisible,
+  isVisible,
+  visibleItems,
+  visibleMenu,
+} from "@/content/visibility";
+import { footerSocialKey } from "@/content/visibilityKeys";
 
-const contact = SITE_MENU.find((item) => item.id === "contact");
-const followLinks = [
-  ...USER_FOOTER_SOCIAL_ICONS,
-  { href: "/rss.xml", title: footer.rssLabel, svg: "ri:rss-line" },
-  ...(contact
-    ? [{ href: contact.href, title: contact.text, svg: contact.svg }]
-    : []),
-];
+const contact = visibleMenu(SITE_MENU).find((item) => item.id === "contact");
+const followLinks = visibleItems(
+  [
+    ...USER_FOOTER_SOCIAL_ICONS,
+    { href: "/rss.xml", title: footer.rssLabel, svg: "ri:rss-line" },
+    ...(contact
+      ? [{ href: contact.href, title: contact.text, svg: contact.svg }]
+      : []),
+  ],
+  (link) => footerSocialKey(link.title),
+).filter((link) => isPathVisible(link.href));
 ---
 
 <footer class="rounded-xl bg-base-100/85 px-5 py-6 shadow-lg backdrop-blur-md sm:px-8">
+  {isVisible("widget:footer-social") && followLinks.length > 0 && (
   <nav aria-labelledby="footer-follow-links">
     <p id="footer-follow-links" class="font-bold">{footer.followTitle}</p>
     <ul class="mt-2 flex flex-wrap gap-2 text-sm font-medium">
@@ -30,9 +41,12 @@ const followLinks = [
       ))}
     </ul>
   </nav>
+  )}
 
+  {isVisible("widget:footer-credit") && (
   <p class="mt-4 border-t border-base-content/15 pt-4 text-xs text-base-content/75">
     主题采用 <a href="https://github.com/EveSunMaple/Frosti" class="link link-hover">Frosti</a>
     · © {new Date().getFullYear()} <a href="https://frosti.saroprock.com/" class="link link-hover">EveSunMaple</a>
   </p>
+  )}
 </footer>

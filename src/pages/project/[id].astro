@@ -1,0 +1,151 @@
+---
+import { Icon } from "astro-icon/components";
+import Card from "@/components/temple/Card.astro";
+import {
+  type ProjectEntry,
+  projectEntries,
+  projectHref,
+} from "@/content/projects";
+import { isPathVisible } from "@/content/visibility";
+import {
+  editorPath,
+  isLocalEditor,
+  projectFields,
+  projectRevision,
+} from "@/integration/projectEditor";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+export function getStaticPaths() {
+  return projectEntries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as { entry: ProjectEntry };
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
+const index = projectEntries.findIndex((item) => item.id === entry.id);
+const previous = index > 0 ? projectEntries[index - 1] : undefined;
+const next =
+  index < projectEntries.length - 1 ? projectEntries[index + 1] : undefined;
+const groupVisible = isPathVisible("/project");
+---
+
+<BaseLayout title={entry.title} description={entry.summary}>
+  <Card class="px-5 py-6 sm:px-8 sm:py-7">
+    <nav aria-label="面包屑" class="breadcrumbs text-sm">
+      <ul>
+        {groupVisible && <li><a href="/project/">作品</a></li>}
+        <li>{entry.title}</li>
+      </ul>
+    </nav>
+
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+      <span class="badge badge-primary">{entry.type}</span>
+      <span class="badge badge-ghost">{entry.group.title}</span>
+    </div>
+
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">{entry.title}</h1>
+    <p class="mt-3 max-w-prose leading-relaxed text-base-content/85">{entry.summary}</p>
+  </Card>
+
+  <Card class="px-5 py-6 sm:px-8 sm:py-7">
+    {entry.detail ? (
+      <p class="max-w-prose whitespace-pre-line break-words leading-relaxed text-base-content/85">{entry.detail}</p>
+    ) : (
+      <p class="text-sm text-base-content/70">这项作品暂时没有补充说明。</p>
+    )}
+
+    {entry.link && (
+      <a href={entry.link.href} class="btn btn-outline btn-sm mt-4">
+        {entry.link.label}
+        <Icon name="lucide:arrow-up-right" class="h-4 w-4" aria-hidden="true" />
+      </a>
+    )}
+
+    {entry.photo && (
+      <figure class="mt-5 max-w-lg">
+        <img
+          src={entry.photo.src}
+          alt=""
+          width={entry.photo.width}
+          height={entry.photo.height}
+          loading="lazy"
+          decoding="async"
+          class="h-auto w-full rounded-lg"
+        />
+        <figcaption class="mt-2 text-sm text-base-content/75">{entry.photo.caption}</figcaption>
+      </figure>
+    )}
+  </Card>
+
+  {localEditor && (
+    <Card class="px-5 py-6 sm:px-8 sm:py-7">
+      <details class="rounded-lg border border-base-content/15 bg-base-200 p-4">
+        <summary class="cursor-pointer font-semibold">编辑这项作品</summary>
+        <form action={editorPath} method="post" data-astro-reload class="mt-3 grid gap-3">
+          <input type="hidden" name="id" value={entry.id} />
+          <input type="hidden" name="revision" value={projectRevision(entry)} />
+          {projectFields.map(({ name, label, maxLength }) => (
+            <label class="grid gap-1 text-sm font-medium">
+              {label}
+              {name === "summary" || name === "detail" ? (
+                <textarea
+                  name={name}
+                  maxlength={maxLength}
+                  required={name === "summary"}
+                  rows={name === "summary" ? 2 : 4}
+                  class="textarea textarea-bordered w-full"
+                >{entry[name] ?? ""}</textarea>
+              ) : (
+                <input
+                  name={name}
+                  maxlength={maxLength}
+                  required
+                  value={entry[name]}
+                  class="input input-bordered w-full"
+                />
+              )}
+            </label>
+          ))}
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" class="btn btn-primary btn-sm">保存到本地</button>
+            <small>改动写回项目文件，可在 Git 中查看。</small>
+          </div>
+        </form>
+      </details>
+      <p id={`saved-${entry.id}`} role="status" class="mt-3 hidden scroll-mt-28 text-sm font-medium target:block">
+        已保存到本地。
+      </p>
+    </Card>
+  )}
+
+  <Card class="px-5 py-6 sm:px-8 sm:py-7">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      {
+        previous ? (
+          <a href={projectHref(previous)} class="btn btn-ghost btn-sm">
+            <Icon name="lucide:arrow-left" class="h-4 w-4" aria-hidden="true" />
+            上一项：{previous.title}
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {groupVisible && <a href="/project/" class="btn btn-outline btn-sm">返回作品页</a>}
+      {
+        next ? (
+          <a href={projectHref(next)} class="btn btn-ghost btn-sm">
+            下一项：{next.title}
+            <Icon name="lucide:arrow-right" class="h-4 w-4" aria-hidden="true" />
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </div>
+    <p class="mt-4 text-sm text-base-content/70">
+      本页地址固定为 <code>{projectHref(entry)}</code>，由作品数据中的 id 决定。
+    </p>
+  </Card>
+</BaseLayout>

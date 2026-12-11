@@ -1,8 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
 import Card from "@/components/temple/Card.astro";
-import { projectGroups } from "@/content/projects";
+import { projectGroups, projectHref } from "@/content/projects";
 import { home } from "@/content/site-pages.json";
+import { isPathVisible, isVisible, visibleItems } from "@/content/visibility";
+import { homeActionKey } from "@/content/visibilityKeys";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getAllPosts, sortPostsByDate } from "@/utils/blogUtils";
 
@@ -11,6 +13,10 @@ const articles = sortPostsByDate(await getAllPosts())
     (post) => !post.data.draft && !post.data.categories?.includes("Examples"),
   )
   .slice(0, home.recentCount);
+const actions = visibleItems(home.actions, (action) =>
+  homeActionKey(action.label),
+).filter((action) => isPathVisible(action.href));
+const groups = projectGroups.filter((group) => group.items.length > 0);
 const articleDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Shanghai",
   year: "numeric",
@@ -20,6 +26,7 @@ const articleDate = new Intl.DateTimeFormat("en-CA", {
 ---
 
 <BaseLayout title={home.title} description={home.description} image={new URL(home.image, Astro.site).href}>
+  {isVisible("block:home/hero") && (
   <section class="home-hero relative isolate overflow-hidden rounded-xl shadow-lg text-white" aria-labelledby="home-title">
     <img
       class="hero-image absolute inset-0 -z-20 h-full w-full object-cover"
@@ -38,7 +45,7 @@ const articleDate = new Intl.DateTimeFormat("en-CA", {
         {home.bio}
       </p>
       <div class="mt-6 flex flex-wrap gap-3">
-        {home.actions.map((action, index) => (
+        {actions.map((action, index) => (
           <a href={action.href} class:list={["hero-action", index === 0 ? "hero-primary" : "hero-secondary"]}>
             {action.icon && <Icon name={action.icon} class="h-4 w-4" aria-hidden="true" />}
             {action.label}
@@ -47,15 +54,16 @@ const articleDate = new Intl.DateTimeFormat("en-CA", {
       </div>
     </div>
   </section>
+  )}
 
-  {projectGroups.map((group) => (
+  {isVisible("block:home/projects") && groups.map((group) => (
     <Card class="px-5 py-6 sm:px-8 sm:py-7">
       <section aria-labelledby={`home-${group.id}`}>
         <h2 id={`home-${group.id}`} class="mb-3 text-xl font-bold sm:text-2xl">{group.title}</h2>
         <ul class="divide-y divide-base-content/10">
           {group.items.map((project) => (
             <li>
-              <a class="home-row" href={`/project/#${project.id}`}>
+              <a class="home-row" href={projectHref(project)}>
                 <span class="row-type">{project.type}</span>
                 <span>
                   <strong class="block">{project.title}</strong>
@@ -70,12 +78,14 @@ const articleDate = new Intl.DateTimeFormat("en-CA", {
     </Card>
   ))}
 
-  {articles.length > 0 && (
+  {isVisible("block:home/recent") && articles.length > 0 && (
     <Card class="px-5 py-6 sm:px-8 sm:py-7">
       <section aria-labelledby="articles-title">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="articles-title" class="text-xl font-bold sm:text-2xl">{home.recentTitle}</h2>
-          <a href="/blog/" class="link link-hover text-sm font-semibold">{home.recentLink}</a>
+          {isPathVisible("/blog/") && (
+            <a href="/blog/" class="link link-hover text-sm font-semibold">{home.recentLink}</a>
+          )}
         </div>
         <ul class="divide-y divide-base-content/10">
           {articles.map((post) => (

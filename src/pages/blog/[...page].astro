@@ -9,6 +9,7 @@ import { generatePageLinks } from "@utils/blogUtils";
 import { getMainBlogPaginationPaths } from "@utils/paginationUtils";
 import { Icon } from "astro-icon/components";
 import { blog as blogPage } from "@/content/site-pages.json";
+import { isPathVisible } from "@/content/visibility";
 
 export async function getStaticPaths({ paginate }: { paginate: any }) {
   return getMainBlogPaginationPaths({ paginate });
@@ -24,6 +25,7 @@ const pageLinks = generatePageLinks(totalPages);
   <!-- Blog Navigation Cards -->
   <CardGroup cols="2">
     <!-- Archives Card -->
+    {isPathVisible("/blog/archives") && (
     <a href="/blog/archives" class="card bg-base-100 shadow-lg">
       <div class="card-body p-4">
         <div class="flex items-center gap-3">
@@ -37,8 +39,10 @@ const pageLinks = generatePageLinks(totalPages);
         </div>
       </div>
     </a>
+    )}
 
     <!-- Categories Card -->
+    {isPathVisible("/blog/categories") && (
     <a href="/blog/categories" class="card bg-base-100 shadow-lg">
       <div class="card-body p-4">
         <div class="flex items-center gap-3">
@@ -52,8 +56,10 @@ const pageLinks = generatePageLinks(totalPages);
         </div>
       </div>
     </a>
+    )}
 
     <!-- Tags Card -->
+    {isPathVisible("/blog/tags") && (
     <a href="/blog/tags" class="card bg-base-100 shadow-lg">
       <div class="card-body p-4">
         <div class="flex items-center gap-3">
@@ -67,8 +73,10 @@ const pageLinks = generatePageLinks(totalPages);
         </div>
       </div>
     </a>
+    )}
 
     <!-- Search Card -->
+    {isPathVisible("/blog/search") && (
     <a href="/blog/search" class="card bg-base-100 shadow-lg">
       <div class="card-body p-4">
         <div class="flex items-center gap-3">
@@ -82,6 +90,7 @@ const pageLinks = generatePageLinks(totalPages);
         </div>
       </div>
     </a>
+    )}
   </CardGroup>
 
   <!-- Blog Post List -->

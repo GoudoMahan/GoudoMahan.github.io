@@ -1,6 +1,7 @@
 ---
 import { t } from "@config";
 import { Icon } from "astro-icon/components";
+import { isPathVisible } from "@/content/visibility";
 import Card from "../temple/Card.astro";
 import ScrollToTop from "../widgets/ScrollToTop.astro";
 import ThemeToggle from "../widgets/ThemeToggle.astro";
@@ -10,6 +11,7 @@ import ThemeToggle from "../widgets/ThemeToggle.astro";
   <div class="toolbar-container p-4">
     <div class="grid grid-cols-4 md:grid-cols-2 lg:grid-cols-4 justify-center items-center gap-4 flex-wrap">
       <!-- Navigation Buttons -->
+      {isPathVisible("/blog/tags") && (
       <a
         href="/blog/tags"
         class="btn btn-circle btn-md border-base-content/20 bg-base-100 shadow-sm hover:scale-110"
@@ -18,7 +20,9 @@ import ThemeToggle from "../widgets/ThemeToggle.astro";
       >
         <Icon name="lucide:tag" class="w-5 h-5" />
       </a>
+      )}
 
+      {isPathVisible("/blog/categories") && (
       <a
         href="/blog/categories"
         class="btn btn-circle btn-md border-base-content/20 bg-base-100 shadow-sm hover:scale-110"
@@ -27,7 +31,9 @@ import ThemeToggle from "../widgets/ThemeToggle.astro";
       >
         <Icon name="lucide:folder" class="w-5 h-5" />
       </a>
+      )}
 
+      {isPathVisible("/blog/archives") && (
       <a
         href="/blog/archives"
         class="btn btn-circle btn-md border-base-content/20 bg-base-100 shadow-sm hover:scale-110"
@@ -36,6 +42,7 @@ import ThemeToggle from "../widgets/ThemeToggle.astro";
       >
         <Icon name="lucide:archive" class="w-5 h-5" />
       </a>
+      )}
 
       <ThemeToggle className="sidebar-theme" />
 

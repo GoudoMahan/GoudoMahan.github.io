@@ -1,6 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
+import { visibleItems, visibleMenu } from "@/content/visibility";
+import { sidebarSocialKey } from "@/content/visibilityKeys";
 import {
   SITE_MENU,
   USER_AVATAR,
@@ -10,6 +12,10 @@ import Card from "../temple/Card.astro";
 
 // Get current path to determine active link
 const currentPath = Astro.url.pathname;
+const menu = visibleMenu(SITE_MENU);
+const socials = visibleItems(USER_SIDEBAR_SOCIAL_ICONS, (icon) =>
+  sidebarSocialKey(icon.title),
+);
 ---
 
 <Card>
@@ -27,7 +33,7 @@ const currentPath = Astro.url.pathname;
     </div>
     <ul class="menu bg-transparent w-full m-0 p-0 hidden md:flex flex-col items-center lg:items-start">
       {
-        SITE_MENU.map((item) => (
+        menu.map((item) => (
           <li class="w-full relative group">
             {item.subItems ? (
               <details class="menu-item w-full" data-submenu-id={item.id} open={currentPath.startsWith(item.href)}>
@@ -75,7 +81,7 @@ const currentPath = Astro.url.pathname;
     <div class="mt-4 pt-3 border-t border-base-content/20">
       <div class="grid grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-2 justify-items-center">
         {
-          USER_SIDEBAR_SOCIAL_ICONS.map((icon) => (
+          socials.map((icon) => (
             <div class="tooltip tooltip-bottom" data-tip={icon.title}>
               <a
                 tabindex="0"

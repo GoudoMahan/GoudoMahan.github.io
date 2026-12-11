@@ -9,6 +9,7 @@ import {
 } from "@utils/blogUtils";
 import dayjs from "@utils/dayjs";
 import { Icon } from "astro-icon/components";
+import { isPathVisible } from "@/content/visibility";
 
 // 获取所有博客文章
 const allPosts = await getAllPosts();
@@ -42,10 +43,12 @@ const totalPosts = allPosts.length;
         <h1 id="h1" class="text-2xl md:text-3xl font-bold">{t("label.archivePage")}</h1>
         <div class="badge badge-accent">{totalPosts} {totalPosts === 1 ? t("label.post") : t("label.posts")}</div>
       </div>
+{isPathVisible("/blog") && (
       <a href="/blog" class="btn btn-outline btn-sm gap-2">
         <Icon name="lucide:book-open" class="w-4 h-4" />
         <span>{t("label.backToBlog")}</span>
       </a>
+      )}
     </div>
     <div class="divider my-2"></div>
     <p class="text-sm opacity-75">{t("label.archivesPageDescription")}</p>

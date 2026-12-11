@@ -7,6 +7,9 @@ import satori from "satori";
 
 import sharp from "sharp";
 
+import { isHidden } from "../../content/visibility";
+import { postKey } from "../../content/visibilityKeys";
+
 type Weight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
 type FontStyle = "normal" | "italic";
 interface FontOptions {
@@ -24,7 +27,8 @@ type OgFonts = FontOptions[];
 export const getStaticPaths: GetStaticPaths = async () => {
   const allPosts = await getCollection("blog");
   const publishedPosts = allPosts.filter(
-    (post: CollectionEntry<"blog">) => !post.data.draft,
+    (post: CollectionEntry<"blog">) =>
+      !post.data.draft && !isHidden(postKey(post.id)),
   );
 
   return publishedPosts.map((post: CollectionEntry<"blog">) => ({

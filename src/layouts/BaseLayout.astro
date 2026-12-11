@@ -14,6 +14,7 @@ import {
 } from "@config";
 import ElementCrossing from "astro-vtbot/components/ElementCrossing.astro";
 import PointerOnNavigation from "astro-vtbot/components/PointerOnNavigation.astro";
+import { isVisible } from "@/content/visibility";
 import { contentEditorPath, isLocalEditor } from "@/integration/projectEditor";
 
 const {
@@ -72,7 +73,7 @@ const editorSection =
   </head>
 
   <body class="flex flex-col min-h-screen" {...isIndexed ? { "data-pagefind-body": true } : {}}>
-    <Navbar />
+    {isVisible("widget:navbar") && <Navbar />}
 
     <div class="max-w-6xl mx-auto w-full flex-grow">
       <div class="grid grid-cols-1 md:grid-cols-5 lg:grid-cols-4 gap-4 p-4 h-full">
@@ -96,7 +97,7 @@ const editorSection =
       </div>
     </div>
 
-    <MobileTOC headings={headings} showTOC={showTOC} />
+    {isVisible("widget:mobile-toc") && <MobileTOC headings={headings} showTOC={showTOC} />}
 
     <script define:vars={{ SITE_THEME }} is:inline>
       document.addEventListener("astro:after-swap", () => {

@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import { isVisible, visibleMenu } from "@/content/visibility";
 import { SITE_MENU, SITE_TITLE } from "../config";
 import ThemeToggle from "./widgets/ThemeToggle.astro";
 
@@ -24,10 +25,11 @@ type MenuItem = {
   subItems?: SubMenuItem[];
 };
 
-// Ensure the menu is properly typed
-const typedMenu = SITE_MENU as MenuItem[];
+// 隐藏的菜单项与指向已隐藏页面的菜单项都不渲染
+const typedMenu = visibleMenu(SITE_MENU as MenuItem[]);
 ---
 
+{isVisible("widget:navbar") && (
 <nav
   class="navbar fixed px-2 w-full transform transition-transform delay-300 duration-500 ease-in-out text-center z-50 bg-base-100 shadow-lg md:hidden"
   id="navbar"
@@ -102,6 +104,7 @@ const typedMenu = SITE_MENU as MenuItem[];
     </ul>
   </div>
 </nav>
+)}
 
 <script>
   document.addEventListener("astro:page-load", () => {

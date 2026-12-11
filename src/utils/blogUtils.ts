@@ -1,5 +1,7 @@
 import type { CollectionEntry } from "astro:content";
 import { getCollection } from "astro:content";
+import { isHidden } from "../content/visibility";
+import { postKey } from "../content/visibilityKeys";
 
 /**
  * 获取所有博客文章并根据环境过滤草稿
@@ -9,9 +11,14 @@ export async function getAllPosts(): Promise<CollectionEntry<"blog">[]> {
   const allBlogPosts = await getCollection("blog");
 
   // 在生产环境中过滤掉草稿文章
-  return import.meta.env.PROD
+  const posts = import.meta.env.PROD
     ? allBlogPosts.filter((post: CollectionEntry<"blog">) => !post.data.draft)
     : allBlogPosts;
+
+  // 被显示开关隐藏的文章只在构建时过滤，预览环境保留
+  return posts.filter(
+    (post: CollectionEntry<"blog">) => !isHidden(postKey(post.id)),
+  );
 }
 
 /**

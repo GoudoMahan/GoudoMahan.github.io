@@ -9,6 +9,7 @@ import {
   getTagsWithCount,
 } from "@utils/blogUtils";
 import { Icon } from "astro-icon/components";
+import { isPathVisible } from "@/content/visibility";
 
 // 获取所有博客文章
 const allPosts = await getAllPosts();
@@ -36,10 +37,12 @@ const totalTags = tagMap.size;
         <h1 id="h1" class="text-2xl md:text-3xl font-bold">{t("label.tagPage")}</h1>
         <div class="badge badge-secondary">{totalTags} {t("label.totalTags")}</div>
       </div>
+{isPathVisible("/blog") && (
       <a href="/blog" class="btn btn-outline btn-sm gap-2">
         <Icon name="lucide:book-open" class="w-4 h-4" />
         <span>{t("label.backToBlog")}</span>
       </a>
+      )}
     </div>
     <div class="divider my-2"></div>
     <p class="text-sm opacity-75">{t("label.tagsPageDescription")}</p>
