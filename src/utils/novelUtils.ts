@@ -1,7 +1,7 @@
 import { type CollectionEntry, getCollection } from "astro:content";
-import { PENDING_LABEL } from "@/content/novel";
+import { getNovelWork, PENDING_LABEL } from "@/content/novel";
 import { isHidden } from "@/content/visibility";
-import { novelChapterKey, novelWorkKey } from "@/content/visibilityKeys";
+import { novelChapterKey } from "@/content/visibilityKeys";
 
 export type NovelChapter = CollectionEntry<"novel-chapters">;
 
@@ -30,10 +30,7 @@ export async function getChapters(workId?: string): Promise<NovelChapter[]> {
   const visible = (
     import.meta.env.PROD ? all.filter((chapter) => !chapter.data.draft) : all
   )
-    .filter(
-      (chapter) =>
-        !isHidden("page:novel") && !isHidden(novelWorkKey(chapter.data.work)),
-    )
+    .filter((chapter) => getNovelWork(chapter.data.work) !== undefined)
     .filter(
       (chapter) =>
         !isHidden(novelChapterKey(chapter.data.work, chapter.data.chapterId)),
