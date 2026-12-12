@@ -5,24 +5,45 @@ import FriendCard from "@/components/mdx/FriendCard.astro";
 import { friends } from "@/content/site-pages.json";
 import { isVisible, visibleItems } from "@/content/visibility";
 import { friendItemKey } from "@/content/visibilityKeys";
+import { isLocalEditor } from "@/integration/projectEditor";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { editField, editList } from "@/utils/editable";
+import { friendPath, pageListPath, pagePath } from "@/utils/editPaths";
 
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
 const items = visibleItems(friends.items, (friend) =>
   friendItemKey(friend.name),
 );
 ---
 
 <BaseLayout title={friends.title}>
-  <MainCard title={friends.title} image={friends.image} infoIcon="lucide:link">
+  <MainCard
+    title={friends.title}
+    image={friends.image}
+    infoIcon="lucide:link"
+    edit={localEditor ? { title: pagePath("friends", "title"), image: pagePath("friends", "image") } : undefined}
+  >
     {isVisible("block:friend/list") && (
     <section>
       <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
         <Icon name="lucide:users" class="w-6 h-6 text-primary" aria-hidden="true" />
-        <span>{friends.heading}</span>
+        <span {...editField(pagePath("friends", "heading"), localEditor)}>{friends.heading}</span>
       </h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
+        {...editList(pageListPath("friends", "items"), "friend", localEditor)}
+      >
         {items.map((friend) => (
-          <FriendCard {...friend} type={friend.type === "tech" || friend.type === "contributor" ? friend.type : "friend"} />
+          <FriendCard
+            {...friend}
+            type={friend.type === "tech" || friend.type === "contributor" ? friend.type : "friend"}
+            edit={localEditor ? {
+              name: friendPath(friend.name, "name"),
+              url: friendPath(friend.name, "url"),
+              avatar: friendPath(friend.name, "avatar"),
+              description: friendPath(friend.name, "description"),
+            } : undefined}
+          />
         ))}
       </div>
     </section>

@@ -11,6 +11,9 @@ import {
   workHref,
 } from "@/content/novel";
 import { isPathVisible } from "@/content/visibility";
+import { isLocalEditor } from "@/integration/projectEditor";
+import { editBody, editField } from "@/utils/editable";
+import { chapterFieldPath, chapterKey } from "@/utils/editPaths";
 
 export async function getStaticPaths() {
   const chapters = await getChapters();
@@ -24,6 +27,7 @@ export async function getStaticPaths() {
 }
 
 const { chapter } = Astro.props;
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
 const work = getNovelWork(chapter.data.work);
 if (!work) {
   throw new Error(`未知作品：${chapter.data.work}`);
@@ -36,7 +40,9 @@ const previous = index > 0 ? siblings[index - 1] : undefined;
 const next = index < siblings.length - 1 ? siblings[index + 1] : undefined;
 const { Content } = await chapter.render();
 const isFull = chapter.data.status === "full";
-const description = `${work.title} ${chapter.data.label}：${chapter.data.title}（${statusLabel(chapter.data.status)}）`;
+const description = `${work.title} ${chapter.data.label}：${chapter.data.title}（${work.edition}）`;
+const fieldPath = (field: string) =>
+  chapterFieldPath(work.id, chapter.data.chapterId, field);
 ---
 
 <BaseLayout
@@ -55,13 +61,14 @@ const description = `${work.title} ${chapter.data.label}：${chapter.data.title}
 
     <div class="mt-2 flex flex-wrap items-center gap-2">
       <span class="badge badge-primary">{work.worldline}</span>
-      <span class="badge badge-outline">{chapter.data.label}</span>
+      <span class="badge badge-warning">{work.edition}</span>
+      <span class="badge badge-outline" {...editField(fieldPath("label"), localEditor)}>{chapter.data.label}</span>
       <span class={`badge ${statusBadgeClass(chapter.data.status)}`}>
         {statusLabel(chapter.data.status)}
       </span>
     </div>
 
-    <h1 class="mt-3 text-2xl font-extrabold sm:text-3xl">{chapter.data.title}</h1>
+    <h1 class="mt-3 text-2xl font-extrabold sm:text-3xl" {...editField(fieldPath("title"), localEditor)}>{chapter.data.title}</h1>
 
     {
       !isFull && (
@@ -77,21 +84,25 @@ const description = `${work.title} ${chapter.data.label}：${chapter.data.title}
       )
     }
 
-    {chapter.data.source && <p class="mt-3 text-sm text-base-content/70">来源：{chapter.data.source}</p>}
-    {chapter.data.note && <p class="mt-1 text-sm text-base-content/70">{chapter.data.note}</p>}
+    {chapter.data.source && <p class="mt-3 text-sm text-base-content/70">来源：<span {...editField(fieldPath("source"), localEditor)}>{chapter.data.source}</span></p>}
+    {chapter.data.note && <p class="mt-1 text-sm text-base-content/70" {...editField(fieldPath("note"), localEditor)}>{chapter.data.note}</p>}
   </Card>
 
   <Card class="px-5 py-6 sm:px-8 sm:py-7">
     {
       chapter.data.status === "pending" ? (
-        <div class="rounded-lg border border-base-content/15 bg-base-200 p-6 text-center">
+        <div class="rounded-lg border border-base-content/15 bg-base-200 p-6 text-center" {...editBody(chapterKey(work.id, chapter.data.chapterId), localEditor)}>
           <p class="text-lg font-bold">{PENDING_LABEL}</p>
           <p class="mt-2 text-sm text-base-content/75">
             本章节正文尚未恢复，页面地址已固定，补充正文后直接在此更新。
           </p>
         </div>
       ) : (
-        <div id="content" class="prose max-w-none prose-img:rounded-xl prose-img:mx-auto">
+        <div
+          id="content"
+          class="prose mx-auto max-w-[42rem] text-base leading-loose sm:text-lg prose-img:rounded-xl prose-img:mx-auto"
+          {...editBody(chapterKey(work.id, chapter.data.chapterId), localEditor)}
+        >
           <Content />
         </div>
       )
@@ -110,7 +121,7 @@ const description = `${work.title} ${chapter.data.label}：${chapter.data.title}
           <span />
         )
       }
-      <a href={workHref(work)} class="btn btn-outline btn-sm">返回《{work.title}》</a>
+      <a href={workHref(work) + "#chapters"} class="btn btn-outline btn-sm">返回目录</a>
       {
         next ? (
           <a href={chapterHref(work, next.data.chapterId)} class="btn btn-ghost btn-sm">

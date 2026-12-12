@@ -1,0 +1,87 @@
+---
+import Card from "@/components/temple/Card.astro";
+import { videos } from "@/content/clips.json";
+import { projects } from "@/content/site-pages.json";
+import { isLocalEditor } from "@/integration/projectEditor";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { editField } from "@/utils/editable";
+import { pagePath } from "@/utils/editPaths";
+
+const local = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
+const clips = videos.filter((v) => !v.hidden);
+const choices = (key: "season" | "kind" | "station") => [
+  ...new Set(clips.map((v) => v[key]).filter(Boolean)),
+];
+---
+<BaseLayout title={projects.clipsTitle} description={projects.clipsSummary}>
+  <clip-library class="grid min-w-0 gap-4" data-videos={JSON.stringify(clips)}>
+    <Card class="min-w-0 p-4 sm:p-7">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <a href="/project/#columns" class="text-sm text-base-content/70">← 作品 / 专栏</a>
+          <h1 class="mt-1 text-2xl font-bold" {...editField(pagePath("projects","clipsTitle"),local)}>{projects.clipsTitle}</h1>
+        </div>
+        <a class="btn btn-outline btn-sm" href={projects.clipsHref} target="_blank" rel="noopener noreferrer">B 站合集 ↗</a>
+      </div>
+      {local && <div class="mb-4 flex flex-wrap items-center gap-2" data-clip-admin>
+        <input type="text" class="input input-bordered input-sm w-full sm:w-56" data-bv aria-label="视频地址或 BV 号" placeholder="视频地址或 BV 号" />
+        <button class="btn btn-sm" data-import>导入单条</button>
+        <button class="btn btn-sm" data-sync>同步合集</button>
+        <a class="btn btn-sm" href="/__local/edit#clips">添加与管理视频</a>
+        <p class="w-full text-xs">同步仅新增。长期不展示的条目请勾选「站内隐藏」，删除后下次同步可能重新导入。</p>
+        <span class="text-sm" data-sync-status role="status"></span>
+      </div>}
+      {clips.length ? <>
+        <iframe class="aspect-video w-full scroll-mt-4 rounded-xl border-0 bg-black" title="B 站视频播放器" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <h2 class="mt-4 text-lg font-bold break-words" data-title></h2>
+        <div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
+          <span class="mr-auto text-base-content/75" data-meta></span>
+          <button class="btn btn-ghost btn-sm" data-share>复制链接</button>
+          <a class="btn btn-primary btn-sm" data-source target="_blank" rel="noopener noreferrer">在 B 站观看 ↗</a>
+        </div>
+        <p class="mt-2 text-sm" role="status" data-note></p>
+      </> : <p>暂无公开视频。</p>}
+    </Card>
+    <Card class="min-w-0 p-4 sm:p-7">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="mr-auto text-xl font-bold">视频目录</h2>
+        <input class="input input-bordered input-sm w-full sm:w-56" type="search" aria-label="搜索切片" placeholder="搜索标题、分站或 BV 号" />
+      </div>
+      <div class="my-4 flex flex-wrap gap-2">
+        {(["season","station","kind"] as const).map((key,i)=>
+          <select class="select select-bordered select-sm max-w-full" aria-label={["赛季","分站","场次"][i]} data-filter={key}>
+            <option value="">{["全部赛季","全部分站","全部场次"][i]}</option>
+            {choices(key).map(v=><option value={v}>{v}</option>)}
+          </select>
+        )}
+        <select class="select select-bordered select-sm" aria-label="排序" data-order>
+          <option value="new">最新发布</option><option value="old">最早发布</option><option value="group">按分站分组</option><option value="featured">只看推荐</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" data-clear>重置</button>
+      </div>
+      <p class="mb-4 text-sm text-base-content/70" data-count aria-live="polite"></p>
+      <div class="grid grid-cols-1 gap-x-4 gap-y-6 min-[440px]:grid-cols-2 lg:grid-cols-3" data-grid></div>
+      <button class="btn btn-outline btn-sm mx-auto mt-6 block" data-more hidden>加载更多</button>
+      <template>
+        <a class="clip block min-w-0 rounded-xl" data-astro-reload>
+          <div class="relative aspect-video overflow-hidden rounded-xl bg-base-300">
+            <span class="absolute inset-0 grid place-content-center text-sm opacity-60">胡闹P房切片</span>
+            <img loading="lazy" alt="" referrerpolicy="no-referrer" class="relative h-full w-full object-cover" />
+            <span class="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 text-xs leading-5 text-white" data-length></span>
+          </div>
+          <strong class="mt-2 line-clamp-2 text-sm leading-6"></strong>
+          <span class="mt-1 block text-xs text-base-content/70" data-info></span>
+        </a>
+      </template>
+    </Card>
+  </clip-library>
+</BaseLayout>
+<style>
+  :global(html:not(.inplace-on)) [data-clip-admin] {display:none}
+  .clip[aria-current], .clip:hover {color:var(--color-primary)}
+  .clip[aria-current] > div {outline:3px solid currentColor;outline-offset:2px}
+  [data-more][hidden] {display:none}
+</style>
+<script>
+  import "@/utils/clipLibrary";
+</script>

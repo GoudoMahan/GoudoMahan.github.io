@@ -8,6 +8,17 @@ export type Project = {
   title: string;
   summary: string;
   detail?: string;
+  secondary?: { label: string; href: string };
+  screens?: {
+    label: string;
+    src: string;
+    caption: string;
+    hub?: boolean;
+    record?: string;
+    original?: { href: string; label: string };
+  }[];
+  comparison?: { name: string; points: string; price: string }[];
+  sections?: { title: string; text: string }[];
   photo?: { src: string; caption: string; width: number; height: number };
   link?: { href: string; label: string };
 };

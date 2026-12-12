@@ -1,26 +1,48 @@
 {
   "home": {
     "title": "首页",
-    "description": "这里没有东西",
+    "description": "Mo_Han136 的个人主页，收录机械工程项目、编程笔记与 F1 视频作品。",
     "image": "/home-cover.webp",
     "name": "Mo_Han136",
-    "education": "上海交通大学 · 机械工程本科 在读",
-    "bio": "前OIer，前ACMer，机械工程本硕。本站收录项目、论文、学习笔记和赛车视频作品。",
+    "education": "上海交通大学 · 机械工程",
+    "bio": "从算法竞赛到机械工程，从程序开发到赛车影像。\n这里记录我的项目、笔记与创作。",
     "actions": [
       {
-        "label": "项目与作品",
-        "href": "/project/",
-        "icon": "lucide:folder"
+        "label": "关于我",
+        "href": "/about/",
+        "icon": "lucide:user"
       },
       {
-        "label": "读文章",
-        "href": "/blog/",
-        "icon": ""
+        "label": "浏览作品",
+        "href": "/project/",
+        "icon": "lucide:folder"
       }
     ],
-    "recentTitle": "最近文章",
+    "recentTitle": "最新文章",
     "recentLink": "全部文章",
-    "recentCount": 2
+    "recentCount": 3,
+    "picksTitle": "精选作品",
+    "picksLink": "全部作品",
+    "picks": [
+      {
+        "id": "automatic-stamping",
+        "label": "",
+        "caption": "用倾斜传送带和重力，让纸张在盖章前自行对齐。",
+        "cover": ""
+      },
+      {
+        "id": "f1-fantasy-helper",
+        "label": "",
+        "caption": "把车手积分和身价放在一起，比较每一笔预算的回报。",
+        "cover": ""
+      },
+      {
+        "id": "clips",
+        "label": "",
+        "caption": "按分站回看 F1 正赛、排位赛和赛后采访。",
+        "cover": ""
+      }
+    ]
   },
   "about": {
     "title": "关于",
@@ -28,7 +50,7 @@
     "image": "/about.jpg",
     "name": "Mo_Han136",
     "education": "上海交通大学 · 机械与动力工程学院 · 机械工程 本科在读",
-    "bio": "前OIer，前ACMer，机械工程本硕。",
+    "bio": "曾参加信息学奥赛和大学生程序设计竞赛，预计于 2027 年开始硕士阶段学习。",
     "actions": [
       {
         "label": "作品",
@@ -61,12 +83,20 @@
     "keywordsTitle": "个人关键词",
     "keywords": [
       {
-        "title": "研究方向",
-        "text": "-"
+        "title": "实习经历",
+        "text": "小米汽车 · 自动驾驶规划算法实习生\n2026.07–2026.09 · 上海\n对照设计文档与代码，梳理车辆交互决策逻辑，结合场景回放筛选轨迹规划测试用例。"
+      },
+      {
+        "title": "工程实践",
+        "text": "机械设计与机构仿真\n物流设备数字孪生\nGPU 并行计算"
+      },
+      {
+        "title": "视频创作",
+        "text": "在 B 站发布 F1 赛事剪辑、解说切片；\n结合 BanGDream 与 F1 的混剪。"
       },
       {
         "title": "个人兴趣",
-        "text": "F1（已电动）\nBanGDream（已取消）\nGTA（已疲倦）\n番剧（已疲倦）\nLoveLive（已半退坑）\n音游（已退坑）"
+        "text": "F1、番剧、BanGDream、LoveLive、音游……"
       }
     ],
     "skillsTitle": "技能栈",
@@ -90,14 +120,29 @@
         "name": "MATLAB",
         "icon": "lucide:calculator",
         "color": "oklch(0.7 0.25 30)"
+      },
+      {
+        "name": "Siemens NX",
+        "icon": "lucide:box",
+        "color": "oklch(0.55 0.15 245)"
+      },
+      {
+        "name": "Unity",
+        "icon": "lucide:layers",
+        "color": "oklch(0.55 0.15 155)"
+      },
+      {
+        "name": "CUDA",
+        "icon": "lucide:cpu",
+        "color": "oklch(0.55 0.15 125)"
       }
     ],
     "competitionsTitle": "竞赛经历",
     "competitions": [
       {
         "id": "acm-results",
-        "date": "2023 至今",
-        "title": "大学时期 · ACM 竞赛",
+        "date": "2023–2025",
+        "title": "大学时期 · ICPC 与 CCPC 获奖记录",
         "results": [
           ["2025 CCPC 北京市赛", "金奖"],
           ["2024 ICPC EC-Final", "银奖"],
@@ -147,6 +192,12 @@
     ]
   },
   "projects": {
+    "novelHeading": "专栏",
+    "clipsType": "视频",
+    "clipsTitle": "胡闹P房切片",
+    "clipsSummary": "F1 排位赛、正赛与赛后采访的解说片段，收录于 B 站「胡闹P房F1」合集。",
+    "clipsHref": "https://space.bilibili.com/475480857/lists/7941360?type=season",
+    "novelType": "小说",
     "title": "项目与作品",
     "description": "Mo_Han136 的课程样机、编程实验、研究论文和个人创作。"
   },
@@ -154,7 +205,6 @@
     "title": "Blog"
   },
   "footer": {
-    "followTitle": "Social",
-    "rssLabel": "RSS"
+    "followTitle": "Social"
   }
 }

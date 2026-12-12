@@ -55,7 +55,6 @@ export const PAGE_UNITS = [
     route: "/blog/search",
   },
   { key: "page:novel", label: "小说专栏首页", path: "/novel", route: "/novel" },
-  { key: "page:rss", label: "RSS 订阅", path: "/rss.xml", route: "/rss.xml" },
 ] as const;
 
 /** 整页单元对应的源文件，构建时用来识别被隐藏的页面入口。 */
@@ -70,7 +69,6 @@ export const PAGE_COMPONENTS: Record<string, string> = {
   "page:blog/tags": "src/pages/blog/tags.astro",
   "page:blog/search": "src/pages/blog/search.astro",
   "page:novel": "src/pages/novel/index.astro",
-  "page:rss": "src/pages/rss.xml.ts",
 };
 
 export const WIDGET_UNITS = [
@@ -90,14 +88,15 @@ export const WIDGET_UNITS = [
 
 export const BLOCK_UNITS = [
   { key: "block:home/hero", label: "首页 · 头像与简介" },
-  { key: "block:home/projects", label: "首页 · 作品分组" },
+  { key: "block:home/projects", label: "首页 · 精选作品" },
   { key: "block:home/recent", label: "首页 · 最近文章" },
   { key: "block:about/profile", label: "关于 · 头像与简介" },
   { key: "block:about/keywords", label: "关于 · 个人关键词" },
   { key: "block:about/skills", label: "关于 · 技能栈" },
   { key: "block:about/competitions", label: "关于 · 竞赛经历" },
   { key: "block:friend/list", label: "友链 · 列表" },
-  { key: "block:project/novel-entry", label: "作品页 · 专栏入口" },
+  { key: "block:project/novel-entry", label: "作品页 · 小说入口" },
+  { key: "block:project/clips-entry", label: "作品页 · 胡闹P房切片" },
   { key: "block:novel/intro", label: "专栏 · 头部介绍" },
   { key: "block:novel/catalog", label: "专栏 · 作品目录" },
   { key: "block:novel/notice", label: "专栏 · 阅读说明" },

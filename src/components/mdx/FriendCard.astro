@@ -5,6 +5,12 @@ export interface FriendCardProps {
   description: string;
   url: string;
   type?: "friend" | "tech" | "contributor";
+  edit?: {
+    name?: string;
+    url?: string;
+    avatar?: string;
+    description?: string;
+  };
 }
 
 const {
@@ -13,6 +19,7 @@ const {
   description,
   url,
   type = "friend",
+  edit,
 } = Astro.props as FriendCardProps;
 
 import { Image } from "astro:assets";
@@ -49,7 +56,16 @@ const { bgClass, iconName, borderClass } = typeConfig[type];
         <div class="w-16 h-16 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2 overflow-hidden">
           {
             avatar ? (
-              <Image src={avatar} width={64} height={64} format="webp" alt={name} loading="lazy" class="object-cover" />
+              <Image
+                src={avatar}
+                width={64}
+                height={64}
+                format="webp"
+                alt={name}
+                loading="lazy"
+                class="object-cover"
+                {...(edit?.avatar ? { "data-edit-image": edit.avatar } : {})}
+              />
             ) : (
               <div class="flex items-center justify-center w-full h-full bg-primary">
                 <span class="text-xl font-bold text-primary-content">{name.charAt(0)}</span>
@@ -58,9 +74,17 @@ const { bgClass, iconName, borderClass } = typeConfig[type];
           }
         </div>
       </div>
-      <h3 class="font-bold text-center">{name}</h3>
+      <h3
+        class="font-bold text-center"
+        {...(edit?.name
+          ? { "data-edit": edit.name, ...(edit.url ? { "data-edit-href": edit.url } : {}) }
+          : {})}
+      >{name}</h3>
       <div class="divider my-1"></div>
-      <p class="text-sm text-center text-base-content/70 line-clamp-2 leading-normal h-[3em]">{description}</p>
+      <p
+        class="text-sm text-center text-base-content/70 line-clamp-2 leading-normal h-[3em]"
+        {...(edit?.description ? { "data-edit": edit.description } : {})}
+      >{description}</p>
     </div>
     <div class="card-footer p-2 flex justify-center border-t border-base-200">
       <div class="flex items-center gap-1 text-primary text-xs">

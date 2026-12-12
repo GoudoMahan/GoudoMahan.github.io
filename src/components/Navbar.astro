@@ -1,6 +1,15 @@
 ---
 import { Icon } from "astro-icon/components";
 import { isVisible, visibleMenu } from "@/content/visibility";
+import { isLocalEditor } from "@/integration/projectEditor";
+import { editField, editLink, editList } from "@/utils/editable";
+import {
+  menuItemsPath,
+  menuPath,
+  settingPath,
+  subItemsPath,
+  subMenuPath,
+} from "@/utils/editPaths";
 import { SITE_MENU, SITE_TITLE } from "../config";
 import ThemeToggle from "./widgets/ThemeToggle.astro";
 
@@ -27,6 +36,7 @@ type MenuItem = {
 
 // 隐藏的菜单项与指向已隐藏页面的菜单项都不渲染
 const typedMenu = visibleMenu(SITE_MENU as MenuItem[]);
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
 ---
 
 {isVisible("widget:navbar") && (
@@ -44,7 +54,11 @@ const typedMenu = visibleMenu(SITE_MENU as MenuItem[]);
   </div>
 
   <div class="navbar-center">
-    <a class="btn btn-ghost text-xl hover:scale-105 transition-transform duration-300" href="/">
+    <a
+      class="btn btn-ghost text-xl hover:scale-105 transition-transform duration-300"
+      href="/"
+      {...editField(settingPath("site.title"), localEditor)}
+    >
       {SITE_TITLE}
     </a>
   </div>
@@ -57,7 +71,10 @@ const typedMenu = visibleMenu(SITE_MENU as MenuItem[]);
     id="header-menu"
     class="absolute top-full left-0 w-full transform -translate-x-full transition-transform duration-300 ease-in-out bg-base-100 shadow-lg"
   >
-    <ul class="menu bg-transparent w-full p-2">
+    <ul
+      class="menu bg-transparent w-full p-2"
+      {...editList(menuItemsPath(), "menu-item", localEditor)}
+    >
       {
         typedMenu.map((item) => (
           <li class="w-full relative group">
@@ -65,9 +82,18 @@ const typedMenu = visibleMenu(SITE_MENU as MenuItem[]);
               <details open={currentPath.startsWith(item.href)}>
                 <summary class="flex items-center text-lg font-bold p-3 hover:bg-base-200 rounded-lg">
                   <Icon name={item.svg} class="w-5 h-5 mr-2" />
-                  <span>{item.text}</span>
+                  <span
+                    {...editLink(
+                      menuPath(item.href, "text"),
+                      menuPath(item.href, "href"),
+                      localEditor,
+                    )}
+                  >{item.text}</span>
                 </summary>
-                <ul class="pl-4">
+                <ul
+                  class="pl-4"
+                  {...editList(subItemsPath(item.href), "submenu-item", localEditor)}
+                >
                   {item.subItems.map((subItem) => (
                     <li>
                       <a
@@ -79,7 +105,13 @@ const typedMenu = visibleMenu(SITE_MENU as MenuItem[]);
                         target={subItem.target || "_self"}
                       >
                         <Icon name={subItem.svg} class="w-4 h-4 mr-2" />
-                        <span>{subItem.text}</span>
+                        <span
+                          {...editLink(
+                            subMenuPath(item.href, subItem.href, "text"),
+                            subMenuPath(item.href, subItem.href, "href"),
+                            localEditor,
+                          )}
+                        >{subItem.text}</span>
                       </a>
                     </li>
                   ))}
@@ -95,7 +127,13 @@ const typedMenu = visibleMenu(SITE_MENU as MenuItem[]);
                 target={item.target || "_self"}
               >
                 <Icon name={item.svg} class="w-5 h-5 mr-2" />
-                <span>{item.text}</span>
+                <span
+                  {...editLink(
+                    menuPath(item.href, "text"),
+                    menuPath(item.href, "href"),
+                    localEditor,
+                  )}
+                >{item.text}</span>
               </a>
             )}
           </li>

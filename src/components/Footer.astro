@@ -9,30 +9,53 @@ import {
   visibleMenu,
 } from "@/content/visibility";
 import { footerSocialKey } from "@/content/visibilityKeys";
+import { isLocalEditor } from "@/integration/projectEditor";
+import { editField } from "@/utils/editable";
+import { footerSocialPath, menuPath, pagePath } from "@/utils/editPaths";
 
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
 const contact = visibleMenu(SITE_MENU).find((item) => item.id === "contact");
-const followLinks = visibleItems(
-  [
-    ...USER_FOOTER_SOCIAL_ICONS,
-    { href: "/rss.xml", title: footer.rssLabel, svg: "ri:rss-line" },
-    ...(contact
-      ? [{ href: contact.href, title: contact.text, svg: contact.svg }]
-      : []),
-  ],
-  (link) => footerSocialKey(link.title),
+const links = [
+  ...USER_FOOTER_SOCIAL_ICONS.map((icon) => ({
+    href: icon.href,
+    title: icon.title,
+    svg: icon.svg,
+    text: localEditor ? footerSocialPath(icon.title, "title") : "",
+    hrefPath: localEditor ? footerSocialPath(icon.title, "href") : "",
+  })),
+  ...(contact
+    ? [
+        {
+          href: contact.href,
+          title: contact.text,
+          svg: contact.svg,
+          text: localEditor ? menuPath(contact.href, "text") : "",
+          hrefPath: localEditor ? menuPath(contact.href, "href") : "",
+        },
+      ]
+    : []),
+];
+const followLinks = visibleItems(links, (link) =>
+  footerSocialKey(link.title),
 ).filter((link) => isPathVisible(link.href));
 ---
 
 <footer class="rounded-xl bg-base-100/85 px-5 py-6 shadow-lg backdrop-blur-md sm:px-8">
   {isVisible("widget:footer-social") && followLinks.length > 0 && (
   <nav aria-labelledby="footer-follow-links">
-    <p id="footer-follow-links" class="font-bold">{footer.followTitle}</p>
+    <p id="footer-follow-links" class="font-bold" {...editField(pagePath("footer", "followTitle"), localEditor)}>{footer.followTitle}</p>
     <ul class="mt-2 flex flex-wrap gap-2 text-sm font-medium">
       {followLinks.map((link) => (
         <li>
           <a
             href={link.href}
             class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-base-content/10 bg-base-100/40 px-3 hover:border-primary/40 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            {...(link.text
+              ? {
+                  "data-edit": link.text,
+                  ...(link.hrefPath ? { "data-edit-href": link.hrefPath } : {}),
+                }
+              : {})}
           >
             <Icon name={link.svg} class="h-4 w-4 shrink-0 opacity-75" aria-hidden="true" />
             {link.title}

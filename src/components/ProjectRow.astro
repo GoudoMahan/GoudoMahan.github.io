@@ -6,9 +6,10 @@ export interface ProjectRowProps {
   type: string;
   title: string;
   summary: string;
+  edit?: { type?: string; title?: string; summary?: string; href?: string };
 }
 
-const { href, type, title, summary } = Astro.props as ProjectRowProps;
+const { href, type, title, summary, edit } = Astro.props as ProjectRowProps;
 ---
 
 <a
@@ -16,9 +17,19 @@ const { href, type, title, summary } = Astro.props as ProjectRowProps;
   class="group/project flex items-start justify-between gap-3 rounded-sm py-4 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
 >
   <span class="grid min-w-0 flex-1 gap-x-3 gap-y-1 break-words sm:grid-cols-[5.5rem_minmax(0,1fr)]">
-    <span class="text-sm font-medium leading-7 text-base-content/70 sm:row-span-2">{type}</span>
-    <span class="text-lg font-bold">{title}</span>
-    <span class="mt-1 block max-w-prose leading-relaxed text-base-content/85">{summary}</span>
+    <span
+      class="text-sm font-medium leading-7 text-base-content/70 sm:row-span-2"
+      {...(edit?.type ? { "data-edit": edit.type } : {})}
+    >{type}</span>
+    <span
+      class="text-lg font-bold"
+      {...(edit?.title ? { "data-edit": edit.title } : {})}
+      {...(edit?.href ? { "data-edit-href": edit.href } : {})}
+    >{title}</span>
+    <span
+      class="mt-1 block whitespace-pre-line max-w-prose leading-relaxed text-base-content/85"
+      {...(edit?.summary ? { "data-edit": edit.summary } : {})}
+    >{summary}</span>
   </span>
   <Icon
     name="lucide:chevron-right"

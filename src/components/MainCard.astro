@@ -12,6 +12,7 @@ export interface MainCardProps extends PostData {
   showTextBackground?: boolean; // Show text background when no image
   headerClass?: string; // Additional classes for the header
   extraClasses?: string; // Additional classes for the whole card
+  edit?: { title?: string; description?: string; image?: string }; // 就地编辑路径
 }
 
 const {
@@ -24,7 +25,14 @@ const {
   showTextBackground = true,
   headerClass = "",
   extraClasses = "",
+  edit,
 } = Astro.props as MainCardProps;
+
+const titleAttrs = edit?.title ? { "data-edit": edit.title } : {};
+const descriptionAttrs = edit?.description
+  ? { "data-edit": edit.description }
+  : {};
+const imageAttrs = edit?.image ? { "data-edit-image": edit.image } : {};
 
 // Create a more descriptive label for the button
 const accessibleHelpText = `${helpText}: ${title}`;
@@ -44,6 +52,7 @@ const accessibleHelpText = `${helpText}: ${title}`;
             format="webp"
             loading="eager"
             class="w-full h-full object-cover"
+            {...imageAttrs}
           />
         </div>
 
@@ -51,7 +60,7 @@ const accessibleHelpText = `${helpText}: ${title}`;
         <div class="absolute bottom-4 left-4 right-4 lg:bottom-6 lg:left-6 lg:right-6 flex items-end justify-between gap-4">
           {/* Title */}
           <div class="inline-block bg-black/60 backdrop-blur-md px-4 py-2 rounded-xl border border-white/40 shadow-lg">
-            <h1 class="text-xl sm:text-2xl lg:text-4xl font-bold text-white">{title}</h1>
+            <h1 class="text-xl sm:text-2xl lg:text-4xl font-bold text-white" {...titleAttrs}>{title}</h1>
           </div>
 
           {/* Description Button */}
@@ -74,7 +83,7 @@ const accessibleHelpText = `${helpText}: ${title}`;
                   data-state="closed"
                 >
                   <div class="card-body p-3">
-                    <p class="text-sm">{description}</p>
+                    <p class="text-sm" {...descriptionAttrs}>{description}</p>
                   </div>
                 </div>
               </div>
@@ -99,7 +108,7 @@ const accessibleHelpText = `${helpText}: ${title}`;
         <div class="absolute bottom-4 left-4 right-4 lg:bottom-6 lg:left-6 lg:right-6 flex items-end justify-between gap-4">
           {/* Title */}
           <div class="inline-block bg-black/60 backdrop-blur-md px-4 py-2 rounded-xl border border-white/40 shadow-lg">
-            <h1 class="text-xl sm:text-2xl lg:text-4xl font-bold text-white">{title}</h1>
+            <h1 class="text-xl sm:text-2xl lg:text-4xl font-bold text-white" {...titleAttrs}>{title}</h1>
           </div>
 
           {/* Description Button */}
@@ -122,7 +131,7 @@ const accessibleHelpText = `${helpText}: ${title}`;
                   data-state="closed"
                 >
                   <div class="card-body p-3">
-                    <p class="text-sm">{description}</p>
+                    <p class="text-sm" {...descriptionAttrs}>{description}</p>
                   </div>
                 </div>
               </div>
@@ -133,8 +142,8 @@ const accessibleHelpText = `${helpText}: ${title}`;
     ) : (
       // No image, no textOverlay - show simple title and description at top
       <div class="pt-6 px-6">
-        <h1 class="text-xl sm:text-2xl lg:text-4xl font-bold">{title}</h1>
-        {description && <p class="mt-2 text-sm text-base-content/80">{description}</p>}
+        <h1 class="text-xl sm:text-2xl lg:text-4xl font-bold" {...titleAttrs}>{title}</h1>
+        {description && <p class="mt-2 text-sm text-base-content/80" {...descriptionAttrs}>{description}</p>}
       </div>
     )
   }

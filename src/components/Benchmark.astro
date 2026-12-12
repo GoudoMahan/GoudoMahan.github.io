@@ -1,0 +1,34 @@
+---
+const methods = ["cuSPARSE", "内积", "外积", "线程块 / 行", "线程束 / 行"];
+const samples = [
+  { name: "1138_bus", times: [0.3561, 0.6433, 0.1851, 0.1577, 0.0952] },
+  { name: "ak2010", times: [1.665, 1282.415, 191.8677, 190.7771, 187.2955] },
+];
+---
+<fieldset class="mt-6 min-w-0 rounded-xl bg-base-200/60 p-4">
+  <legend class="font-bold">运行时间对比</legend>
+  {samples.map(({ name }, i) => (
+    <label class="mr-4 inline-flex cursor-pointer items-center gap-2 py-2">
+      <input type="radio" class="radio radio-primary radio-sm" name="matrix" value={name} checked={i === 0} />
+      {name}
+    </label>
+  ))}
+  {samples.map(({ name, times }) => (
+    <figure aria-label={name} class="my-3 space-y-3 text-sm">
+      {times.map((time, i) => (
+        <div class="grid grid-cols-[6rem_1fr_5rem] items-center gap-2">
+          <span>{methods[i]}</span>
+          <span class="rounded bg-base-content/10">
+            <span class="block h-2 rounded bg-primary" style={{ width: time / Math.max(...times) * 100 + "%" }}></span>
+          </span>
+          <span class="text-right tabular-nums">{time.toFixed(4)}</span>
+        </div>
+      ))}
+      <figcaption class="text-xs leading-relaxed">实验报告表 6 · 单位为毫秒，越短越快。每组按本组最长耗时缩放。</figcaption>
+    </figure>
+  ))}
+</fieldset>
+<style>
+  fieldset:has(input[value="1138_bus"]:checked) figure:last-of-type,
+  fieldset:has(input[value="ak2010"]:checked) figure:first-of-type { display: none; }
+</style>

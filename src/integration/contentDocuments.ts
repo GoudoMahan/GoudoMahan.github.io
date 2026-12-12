@@ -1,8 +1,9 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "astro/zod";
 import yaml from "js-yaml";
 import { blogSchema } from "../content/blogSchema";
+import { novelChapterSchema } from "../content/novelSchema";
 
 const text = z.string();
 const requiredText = text.trim().min(1, "请填写内容");
@@ -44,6 +45,21 @@ const captionedImage = z.object({
 const pages = z.object({
   home: bio.extend({
     description: text,
+    picksTitle: requiredText,
+    picksLink: requiredText,
+    picks: z
+      .array(
+        z.object({
+          id,
+          label: text,
+          caption: text,
+          cover: z.union([image, z.literal("")]),
+        }),
+      )
+      .refine(
+        (rows) => new Set(rows.map((row) => row.id)).size === rows.length,
+        "精选作品不能重复",
+      ),
     recentTitle: text,
     recentLink: text,
     recentCount: z.number().int().min(0).max(30),
@@ -84,9 +100,18 @@ const pages = z.object({
       }),
     ),
   }),
-  projects: z.object({ title: text, description: text }),
+  projects: z.object({
+    title: text,
+    description: text,
+    novelHeading: text.optional(),
+    novelType: text.optional(),
+    clipsType: text.optional(),
+    clipsTitle: text.optional(),
+    clipsSummary: text.optional(),
+    clipsHref: url.optional(),
+  }),
   blog: z.object({ title: text }),
-  footer: z.object({ followTitle: text, rssLabel: text }),
+  footer: z.object({ followTitle: text }),
 });
 
 const projects = z
@@ -101,6 +126,35 @@ const projects = z
           title: requiredText,
           summary: requiredText,
           detail: text.optional(),
+          secondary: z.object({ label: requiredText, href: url }).optional(),
+          screens: z
+            .array(
+              z.object({
+                label: requiredText,
+                src: image,
+                caption: text,
+                hub: z.boolean().optional(),
+                record: text.optional(),
+                original: z
+                  .object({ href: url, label: requiredText })
+                  .optional(),
+              }),
+            )
+            .optional(),
+          comparison: z
+            .array(
+              z.object({
+                name: requiredText,
+                points: text.regex(/^\d{1,6}$/, "积分请填写非负整数"),
+                price: text
+                  .regex(/^\d{1,4}(?:\.\d{1,3})?$/)
+                  .refine((v) => Number(v) > 0, "价格必须大于零"),
+              }),
+            )
+            .optional(),
+          sections: z
+            .array(z.object({ title: requiredText, text: requiredText }))
+            .optional(),
           link: z.object({ href: url, label: text }).optional(),
           photo: captionedImage.optional(),
         }),
@@ -143,7 +197,75 @@ const settings = z.object({
 });
 const translations = z.record(z.object({ label: z.record(text) }));
 
+const novelImage = z.object({ src: image, alt: text, caption: text });
+const novelSection = z.object({
+  heading: text,
+  paragraphs: z.array(text),
+  image: novelImage.optional(),
+  quote: text.optional(),
+});
+const novelWork = z.object({
+  id,
+  order: z.number().int(),
+  title: requiredText,
+  worldline: text,
+  genres: z.array(text),
+  status: text,
+  edition: text,
+  tagline: text,
+  cover: novelImage,
+  spoilerNotice: text,
+  fullTextStatus: text,
+  scale: z.object({
+    chapters: z.number().int().nullable(),
+    nodes: z.number().int().nullable(),
+    note: text,
+  }),
+  synopsis: z.array(novelSection),
+  gallery: z.array(novelImage),
+  disclaimer: text,
+});
+const novelData = z.object({
+  series: z.object({
+    id,
+    title: requiredText,
+    description: text,
+    stage: text,
+    updated: text,
+    intro: z.array(text),
+    notice: text,
+    imageNote: text,
+  }),
+  works: z.array(novelWork),
+});
+
 const formats = {
+  clips: {
+    label: "胡闹P房切片",
+    file: "src/content/clips.json",
+    format: "json",
+    schema: z.object({
+      videos: z
+        .array(
+          z.object({
+            bvid: text.regex(/^BV[a-zA-Z0-9]{10}$/, "请填写完整 BV 号"),
+            title: requiredText,
+            date: text.date(),
+            duration: z.number().int().nonnegative(),
+            cover: z.union([image, z.literal("")]),
+            season: requiredText,
+            station: text,
+            kind: requiredText,
+            hidden: z.boolean(),
+            featured: z.boolean(),
+          }),
+        )
+        .refine(
+          (rows) => new Set(rows.map((v) => v.bvid)).size === rows.length,
+          "BV 号重复",
+        ),
+    }),
+  },
   pages: {
     label: "页面文字与图片",
     file: "src/content/site-pages.json",
@@ -155,6 +277,12 @@ const formats = {
     file: "src/content/projects.json",
     format: "json",
     schema: projects,
+  },
+  novel: {
+    label: "小说专栏",
+    file: "src/content/novel.json",
+    format: "json",
+    schema: novelData,
   },
   settings: {
     label: "站点、导航与社交链接",
@@ -195,6 +323,25 @@ export function contentDocuments(root: string) {
       });
     }
   }
+
+  const chaptersRoot = join(root, "src/content/novel-chapters");
+  if (existsSync(chaptersRoot)) {
+    for (const work of readdirSync(chaptersRoot, { withFileTypes: true })) {
+      if (!work.isDirectory()) continue;
+      for (const entry of readdirSync(join(chaptersRoot, work.name), {
+        withFileTypes: true,
+      })) {
+        if (entry.isFile() && /\.mdx?$/i.test(entry.name)) {
+          documents.push({
+            key: `chapter:${work.name}/${entry.name}`,
+            label: `${work.name} / ${entry.name.replace(/\.mdx?$/i, "")}`,
+            file: `src/content/novel-chapters/${work.name}/${entry.name}`,
+            format: "markdown",
+          });
+        }
+      }
+    }
+  }
   return documents;
 }
 
@@ -209,5 +356,6 @@ export function validateDocument(key: string, source: string) {
     /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/,
   );
   if (!frontmatter) throw new Error("文章开头需要两行 --- 包围的元数据。");
-  return blogSchema.safeParse(yaml.load(frontmatter[1]));
+  const schema = key.startsWith("chapter:") ? novelChapterSchema : blogSchema;
+  return schema.safeParse(yaml.load(frontmatter[1]));
 }

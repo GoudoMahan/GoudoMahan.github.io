@@ -11,6 +11,9 @@ import {
   workHref,
 } from "@/content/novel";
 import { isPathVisible, isVisible } from "@/content/visibility";
+import { isLocalEditor } from "@/integration/projectEditor";
+import { editField, editImage, editList } from "@/utils/editable";
+import { chapterFieldPath, novelWorkPath } from "@/utils/editPaths";
 
 export function getStaticPaths() {
   return novelWorks.map((work) => ({
@@ -20,12 +23,14 @@ export function getStaticPaths() {
 }
 
 const { work } = Astro.props;
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
 const chapters = await getChapters(work.id);
 const index = novelWorks.findIndex((item) => item.id === work.id);
 const previous = index > 0 ? novelWorks[index - 1] : undefined;
 const next = index < novelWorks.length - 1 ? novelWorks[index + 1] : undefined;
 const hasFullText = chapters.some((chapter) => chapter.data.status === "full");
-const description = `${work.title}（${work.worldline}）· ${work.edition}，${PENDING_LABEL}。${work.tagline}`;
+const description = `${work.title}（${work.worldline}）· ${work.edition}。${work.tagline}`;
+const workPath = (field: string) => novelWorkPath(work.id, field);
 ---
 
 <BaseLayout title={`${work.title}｜${novelSeries.title}`} description={description}>
@@ -39,22 +44,37 @@ const description = `${work.title}（${work.worldline}）· ${work.edition}，${
     </nav>
 
     <div class="mt-2 flex flex-wrap items-center gap-2">
-      <span class="badge badge-primary">{work.worldline}</span>
-      <span class="badge badge-outline">{work.status}</span>
-      <span class="badge badge-warning">{work.edition}</span>
-      {work.genres.map((genre) => <span class="badge badge-ghost">{genre}</span>)}
+      <span class="badge badge-primary" {...editField(workPath("worldline"), localEditor)}>{work.worldline}</span>
+      <span class="badge badge-outline" {...editField(workPath("status"), localEditor)}>{work.status}</span>
+      <span class="badge badge-warning" {...editField(workPath("edition"), localEditor)}>{work.edition}</span>
+      <span
+        class="contents"
+        {...editList(workPath("genres"), "genre", localEditor)}
+      >
+        {work.genres.map((genre, genreIndex) => (
+          <span class="badge badge-ghost" {...editField(`${workPath("genres")}.${genreIndex}`, localEditor)}>{genre}</span>
+        ))}
+      </span>
     </div>
 
     <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">
-      {String(work.order).padStart(2, "0")}｜{work.title}
+      {String(work.order).padStart(2, "0")}｜<span {...editField(workPath("title"), localEditor)}>{work.title}</span>
     </h1>
-    <p class="mt-3 max-w-prose leading-relaxed text-base-content/85">{work.tagline}</p>
+    <p class="mt-3 max-w-prose leading-relaxed text-base-content/85" {...editField(workPath("tagline"), localEditor)}>{work.tagline}</p>
 
     <div role="note" class="alert alert-warning mt-5 text-sm">
       <Icon name="lucide:triangle-alert" class="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span>{work.spoilerNotice}完整小说正文：{work.fullTextStatus}。</span>
+      <span>
+        <span {...editField(workPath("spoilerNotice"), localEditor)}>{work.spoilerNotice}</span> <span {...editField(workPath("fullTextStatus"), localEditor)}>{work.fullTextStatus}</span>。
+      </span>
     </div>
 
+    {chapters.length > 0 && isVisible("block:novel/chapters") && (
+      <div class="mt-5 flex gap-3">
+        <a class="btn btn-primary" href={chapterHref(work, chapters[0].data.chapterId)}>开始阅读</a>
+        <a class="btn btn-outline" href="#chapters">章节目录</a>
+      </div>
+    )}
     {isVisible("block:novel/cover") && (
     <figure class="mt-5">
       <div class="overflow-hidden rounded-xl bg-base-200">
@@ -64,10 +84,11 @@ const description = `${work.title}（${work.worldline}）· ${work.edition}，${
           loading="eager"
           decoding="async"
           class="mx-auto h-auto max-h-[34rem] w-full object-contain"
+          {...editImage(workPath("cover.src"), localEditor)}
         />
       </div>
       <figcaption class="mt-2 text-sm text-base-content/75">
-        封面：{work.cover.caption}
+        封面：<span {...editField(workPath("cover.caption"), localEditor)}>{work.cover.caption}</span>
       </figcaption>
     </figure>
     )}
@@ -75,24 +96,26 @@ const description = `${work.title}（${work.worldline}）· ${work.edition}，${
 
   {isVisible("block:novel/synopsis") && (
   <Card class="px-5 py-6 sm:px-8 sm:py-7">
-    <div class="flex flex-wrap items-center gap-2">
-      <h2 class="text-xl font-bold sm:text-2xl">剧情梗概</h2>
-      <span class="badge badge-warning badge-sm">不是小说正文</span>
-    </div>
-    <p class="mt-2 text-sm text-base-content/70">
-      以下内容是根据已归档摘要整理的剧情梗概，用于了解故事脉络，不能替代逐章原文。
-    </p>
-
-    <div class="mt-5 space-y-6">
+    <details>
+      <summary class="cursor-pointer text-xl font-bold">剧情梗概（含剧透）</summary>
+    <div
+      class="mt-5 space-y-6"
+      {...editList(workPath("synopsis"), "synopsis-section", localEditor)}
+    >
       {
-        work.synopsis.map((section) => (
+        work.synopsis.map((section, sectionIndex) => (
           <section class="space-y-3">
             {section.heading && (
-              <h3 class="text-lg font-bold">{section.heading}</h3>
+              <h3 class="text-lg font-bold" {...editField(`${workPath("synopsis")}.${sectionIndex}.heading`, localEditor)}>{section.heading}</h3>
             )}
-            {section.paragraphs.map((paragraph) => (
-              <p class="max-w-prose leading-relaxed text-base-content/85">{paragraph}</p>
-            ))}
+            <div
+              class="contents"
+              {...editList(`${workPath("synopsis")}.${sectionIndex}.paragraphs`, "paragraph", localEditor)}
+            >
+              {section.paragraphs.map((paragraph, paragraphIndex) => (
+                <p class="max-w-prose leading-relaxed text-base-content/85" {...editField(`${workPath("synopsis")}.${sectionIndex}.paragraphs.${paragraphIndex}`, localEditor)}>{paragraph}</p>
+              ))}
+            </div>
             {section.image && (
               <figure class="max-w-xl">
                 <div class="overflow-hidden rounded-xl bg-base-200">
@@ -102,15 +125,16 @@ const description = `${work.title}（${work.worldline}）· ${work.edition}，${
                     loading="lazy"
                     decoding="async"
                     class="h-auto w-full"
+                    {...editImage(`${workPath("synopsis")}.${sectionIndex}.image.src`, localEditor)}
                   />
                 </div>
-                <figcaption class="mt-2 text-sm text-base-content/75">
+                <figcaption class="mt-2 text-sm text-base-content/75" {...editField(`${workPath("synopsis")}.${sectionIndex}.image.caption`, localEditor)}>
                   {section.image.caption}
                 </figcaption>
               </figure>
             )}
             {section.quote && (
-              <blockquote class="border-l-4 border-primary/40 pl-4 italic text-base-content/85">
+              <blockquote class="border-l-4 border-primary/40 pl-4 italic text-base-content/85" {...editField(`${workPath("synopsis")}.${sectionIndex}.quote`, localEditor)}>
                 {section.quote}
               </blockquote>
             )}
@@ -118,40 +142,37 @@ const description = `${work.title}（${work.worldline}）· ${work.edition}，${
         ))
       }
     </div>
+    </details>
   </Card>
   )}
 
   {isVisible("block:novel/chapters") && (
   <Card class="px-5 py-6 sm:px-8 sm:py-7">
     <div class="flex flex-wrap items-center gap-2">
-      <h2 class="text-xl font-bold sm:text-2xl">章节目录与正文</h2>
-      <span class="badge badge-ghost badge-sm">{PENDING_LABEL}</span>
+      <h2 id="chapters" class="scroll-mt-24 text-xl font-bold sm:text-2xl">章节目录</h2>
+      <span class="badge badge-ghost badge-sm">{chapters.length} 篇</span>
     </div>
-    <p class="mt-2 text-sm text-base-content/70">{work.scale.note}</p>
+    <p class="mt-2 text-sm text-base-content/70" {...editField(workPath("scale.note"), localEditor)}>{work.scale.note}</p>
 
     {
       chapters.length > 0 ? (
-        <ul class="mt-4 divide-y divide-base-content/10">
+        <ul class="mt-4 grid gap-x-6 sm:grid-cols-2">
           {chapters.map((chapter) => (
             <li>
               <a
                 href={chapterHref(work, chapter.data.chapterId)}
-                class="flex flex-wrap items-center justify-between gap-3 py-3 hover:text-primary"
+                class="flex items-center justify-between gap-3 border-b border-base-content/10 py-3 hover:text-primary"
               >
                 <span class="grid min-w-0 gap-1">
-                  <span class="font-semibold">{chapter.data.label}</span>
-                  <span class="text-sm text-base-content/75">{chapter.data.title}</span>
+                  <span class="font-semibold" {...editField(chapterFieldPath(work.id, chapter.data.chapterId, "label"), localEditor)}>{chapter.data.label}</span>
+                  <span class="text-sm text-base-content/75" {...editField(chapterFieldPath(work.id, chapter.data.chapterId, "title"), localEditor)}>{chapter.data.title}</span>
                 </span>
-                <span class={`badge badge-sm ${statusBadgeClass(chapter.data.status)}`}>
+                {chapter.data.status !== "full" && <span class={`badge badge-sm ${statusBadgeClass(chapter.data.status)}`}>
                   {statusLabel(chapter.data.status)}
-                </span>
+                </span>}
               </a>
             </li>
           ))}
-          <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-base-content/70">
-            <span>其余章节</span>
-            <span class="badge badge-ghost badge-sm">{PENDING_LABEL}</span>
-          </li>
         </ul>
       ) : (
         <div class="mt-4 rounded-lg border border-base-content/15 bg-base-200 p-4">
@@ -177,9 +198,12 @@ const description = `${work.title}（${work.worldline}）· ${work.edition}，${
   <Card class="px-5 py-6 sm:px-8 sm:py-7">
     <h2 class="text-xl font-bold sm:text-2xl">本篇配图</h2>
     <p class="mt-2 text-sm text-base-content/70">{novelSeries.imageNote}</p>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <div
+      class="mt-4 grid gap-4 sm:grid-cols-2"
+      {...editList(workPath("gallery"), "novel-image", localEditor)}
+    >
       {
-        work.gallery.map((image) => (
+        work.gallery.map((image, imageIndex) => (
           <figure>
             <div class="overflow-hidden rounded-xl bg-base-200">
               <img
@@ -188,9 +212,10 @@ const description = `${work.title}（${work.worldline}）· ${work.edition}，${
                 loading="lazy"
                 decoding="async"
                 class="h-auto w-full"
+                {...editImage(`${workPath("gallery")}.${imageIndex}.src`, localEditor)}
               />
             </div>
-            <figcaption class="mt-2 text-sm text-base-content/75">{image.caption}</figcaption>
+            <figcaption class="mt-2 text-sm text-base-content/75" {...editField(`${workPath("gallery")}.${imageIndex}.caption`, localEditor)}>{image.caption}</figcaption>
           </figure>
         ))
       }
@@ -222,7 +247,7 @@ const description = `${work.title}（${work.worldline}）· ${work.edition}，${
         )
       }
     </div>
-    <p class="mt-4 text-sm text-base-content/70">{work.disclaimer}</p>
+    <p class="mt-4 text-sm text-base-content/70" {...editField(workPath("disclaimer"), localEditor)}>{work.disclaimer}</p>
     <p class="mt-1 text-sm text-base-content/70">
       本页地址固定为 <code>{workHref(work)}</code>，后续补充章节不会改变作品页地址。
     </p>

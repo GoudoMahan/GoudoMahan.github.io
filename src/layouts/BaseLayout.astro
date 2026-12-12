@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import Footer from "@components/Footer.astro";
 import Header from "@components/Header.astro";
+import InplaceEditor from "@components/InplaceEditor.astro";
 import Navbar from "@components/Navbar.astro";
 import Sidebar from "@components/Sidebar.astro";
 import MobileTOC from "@components/widgets/MobileTOC.astro";
@@ -15,7 +16,7 @@ import {
 import ElementCrossing from "astro-vtbot/components/ElementCrossing.astro";
 import PointerOnNavigation from "astro-vtbot/components/PointerOnNavigation.astro";
 import { isVisible } from "@/content/visibility";
-import { contentEditorPath, isLocalEditor } from "@/integration/projectEditor";
+import { isLocalEditor } from "@/integration/projectEditor";
 
 const {
   title,
@@ -25,15 +26,7 @@ const {
   showTOC = false,
   isIndexed = true,
 } = Astro.props;
-const pathSection = Astro.url.pathname.split("/")[1];
-const editorSection =
-  new Map([
-    ["", "home"],
-    ["about", "about"],
-    ["project", "projects"],
-    ["friend", "friends"],
-    ["blog", "posts"],
-  ]).get(pathSection) ?? "home";
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
 ---
 
 <!doctype html>
@@ -80,11 +73,6 @@ const editorSection =
         <main
           class="col-span-1 md:col-span-4 lg:col-span-3 bg-transparent order-1 md:order-2 mt-16 md:mt-0 flex flex-col gap-4"
         >
-          {import.meta.env.DEV && isLocalEditor(Astro.url.hostname) && (
-            <a href={`${contentEditorPath}#${editorSection}`} data-astro-reload class="btn btn-sm btn-primary self-end">
-              编辑本站
-            </a>
-          )}
           <div class="flex-grow flex flex-col gap-4">
             <slot />
           </div>
@@ -98,6 +86,8 @@ const editorSection =
     </div>
 
     {isVisible("widget:mobile-toc") && <MobileTOC headings={headings} showTOC={showTOC} />}
+
+    {localEditor && <InplaceEditor />}
 
     <script define:vars={{ SITE_THEME }} is:inline>
       document.addEventListener("astro:after-swap", () => {

@@ -3,6 +3,17 @@ import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import { visibleItems, visibleMenu } from "@/content/visibility";
 import { sidebarSocialKey } from "@/content/visibilityKeys";
+import { isLocalEditor } from "@/integration/projectEditor";
+import { editImage, editLink, editList } from "@/utils/editable";
+import {
+  menuItemsPath,
+  menuPath,
+  settingPath,
+  sidebarSocialListPath,
+  sidebarSocialPath,
+  subItemsPath,
+  subMenuPath,
+} from "@/utils/editPaths";
 import {
   SITE_MENU,
   USER_AVATAR,
@@ -12,6 +23,7 @@ import Card from "../temple/Card.astro";
 
 // Get current path to determine active link
 const currentPath = Astro.url.pathname;
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
 const menu = visibleMenu(SITE_MENU);
 const socials = visibleItems(USER_SIDEBAR_SOCIAL_ICONS, (icon) =>
   sidebarSocialKey(icon.title),
@@ -29,9 +41,13 @@ const socials = visibleItems(USER_SIDEBAR_SOCIAL_ICONS, (icon) =>
         src={USER_AVATAR}
         alt="Profile"
         loading="eager"
+        {...editImage(settingPath("user.avatar"), localEditor)}
       />
     </div>
-    <ul class="menu bg-transparent w-full m-0 p-0 hidden md:flex flex-col items-center lg:items-start">
+    <ul
+      class="menu bg-transparent w-full m-0 p-0 hidden md:flex flex-col items-center lg:items-start"
+      {...editList(menuItemsPath(), "menu-item", localEditor)}
+    >
       {
         menu.map((item) => (
           <li class="w-full relative group">
@@ -39,9 +55,19 @@ const socials = visibleItems(USER_SIDEBAR_SOCIAL_ICONS, (icon) =>
               <details class="menu-item w-full" data-submenu-id={item.id} open={currentPath.startsWith(item.href)}>
                 <summary class="justify-center lg:justify-start items-center text-center text-xl md:text-3xl lg:text-xl font-bold p-4 hover:bg-base-200 rounded-lg">
                   <Icon name={item.svg} />
-                  <span class="hidden lg:inline ml-2">{item.text}</span>
+                  <span
+                    class="hidden lg:inline ml-2"
+                    {...editLink(
+                      menuPath(item.href, "text"),
+                      menuPath(item.href, "href"),
+                      localEditor,
+                    )}
+                  >{item.text}</span>
                 </summary>
-                <ul class="rounded-lg">
+                <ul
+                  class="rounded-lg"
+                  {...editList(subItemsPath(item.href), "submenu-item", localEditor)}
+                >
                   {item.subItems.map((subItem) => (
                     <li class="relative">
                       <a
@@ -53,7 +79,14 @@ const socials = visibleItems(USER_SIDEBAR_SOCIAL_ICONS, (icon) =>
                         aria-label={subItem.text}
                       >
                         <Icon name={subItem.svg} />
-                        <span class="hidden lg:inline ml-2">{subItem.text}</span>
+                        <span
+                          class="hidden lg:inline ml-2"
+                          {...editLink(
+                            subMenuPath(item.href, subItem.href, "text"),
+                            subMenuPath(item.href, subItem.href, "href"),
+                            localEditor,
+                          )}
+                        >{subItem.text}</span>
                       </a>
                     </li>
                   ))}
@@ -69,7 +102,14 @@ const socials = visibleItems(USER_SIDEBAR_SOCIAL_ICONS, (icon) =>
                 aria-label={item.text}
               >
                 <Icon name={item.svg} />
-                <span class="hidden lg:inline ml-2">{item.text}</span>
+                <span
+                  class="hidden lg:inline ml-2"
+                  {...editLink(
+                    menuPath(item.href, "text"),
+                    menuPath(item.href, "href"),
+                    localEditor,
+                  )}
+                >{item.text}</span>
               </a>
             )}
           </li>
@@ -79,10 +119,23 @@ const socials = visibleItems(USER_SIDEBAR_SOCIAL_ICONS, (icon) =>
 
     <!-- Social Icons -->
     <div class="mt-4 pt-3 border-t border-base-content/20">
-      <div class="grid grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-2 justify-items-center">
+      <div
+        class="grid grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-2 justify-items-center"
+        {...editList(sidebarSocialListPath(), "social", localEditor)}
+      >
         {
           socials.map((icon) => (
-            <div class="tooltip tooltip-bottom" data-tip={icon.title}>
+            <div
+              class="tooltip tooltip-bottom"
+              data-tip={icon.title}
+              {...(localEditor
+                ? {
+                    "data-edit": sidebarSocialPath(icon.title, "title"),
+                    "data-edit-href": sidebarSocialPath(icon.title, "href"),
+                    "data-edit-text": icon.title,
+                  }
+                : {})}
+            >
               <a
                 tabindex="0"
                 href={icon.href}

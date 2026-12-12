@@ -1,54 +1,96 @@
 ---
 import ProjectRow from "@/components/ProjectRow.astro";
 import Card from "@/components/temple/Card.astro";
-import { novelSeries, novelWorks, PENDING_LABEL } from "@/content/novel";
+import { novelSeries, novelWorks } from "@/content/novel";
 import { projectGroups, projectHref } from "@/content/projects";
 import { projects } from "@/content/site-pages.json";
 import { isPathVisible, isVisible } from "@/content/visibility";
+import { isLocalEditor } from "@/integration/projectEditor";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { editField, editList } from "@/utils/editable";
+import {
+  novelSeriesPath,
+  pagePath,
+  projectGroupPath,
+  projectGroupsPath,
+  projectItemPath,
+  projectItemsPath,
+} from "@/utils/editPaths";
 
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
 const groups = projectGroups.filter((group) => group.items.length > 0);
 const showNovelEntry =
   isVisible("block:project/novel-entry") &&
   isPathVisible("/novel") &&
   novelWorks.length > 0;
+const showClips = isVisible("block:project/clips-entry") && projects.clipsHref;
 ---
 
 <BaseLayout title={projects.title} description={projects.description}>
   <Card class="px-5 py-6 sm:px-8 sm:py-7">
-    <h1 class="text-3xl font-extrabold sm:text-4xl">{projects.title}</h1>
-    <p class="mt-3 max-w-prose leading-relaxed text-base-content/85">{projects.description}</p>
+    <h1 class="text-3xl font-extrabold sm:text-4xl" {...editField(pagePath("projects", "title"), localEditor)}>{projects.title}</h1>
+    <p class="mt-3 max-w-prose leading-relaxed text-base-content/85" {...editField(pagePath("projects", "description"), localEditor)}>{projects.description}</p>
   </Card>
 
+  <div class="contents" {...editList(projectGroupsPath(), "project-group", localEditor)}>
   {groups.map((group) => (
     <Card class="px-5 py-6 sm:px-8 sm:py-7">
       <section aria-labelledby={group.id}>
-        <h2 id={group.id} class="mb-2 text-2xl font-bold">{group.title}</h2>
-        <div class="divide-y divide-base-content/10">
+        <h2 id={group.id} class="mb-2 text-2xl font-bold" {...editField(projectGroupPath(group.id, "title"), localEditor)}>{group.title}</h2>
+        <div
+          class="divide-y divide-base-content/10"
+          {...editList(projectItemsPath(group.id), "project-item", localEditor)}
+        >
           {group.items.map((project) => (
             <ProjectRow
               href={projectHref(project)}
               type={project.type}
               title={project.title}
               summary={project.summary}
+              edit={localEditor ? {
+                type: projectItemPath(group.id, project.id, "type"),
+                title: projectItemPath(group.id, project.id, "title"),
+                summary: projectItemPath(group.id, project.id, "summary"),
+              } : undefined}
             />
           ))}
         </div>
       </section>
     </Card>
   ))}
+  </div>
 
-  {showNovelEntry && (
+  {(showNovelEntry || showClips) && (
     <Card class="px-5 py-6 sm:px-8 sm:py-7">
-      <section aria-labelledby="project-novel-entry">
-        <h2 id="project-novel-entry" class="mb-2 text-2xl font-bold">专栏</h2>
+      <section aria-labelledby="columns">
+        <h2 id="columns" class="mb-2 text-2xl font-bold" {...editField(pagePath("projects", "novelHeading"), localEditor)}>{projects.novelHeading}</h2>
         <div class="divide-y divide-base-content/10">
-          <ProjectRow
-            href="/novel/"
-            type="专栏"
-            title={novelSeries.title}
-            summary={`${novelSeries.description}进入后依次为：专栏首页 → 作品页 → 章节页。完整小说正文${PENDING_LABEL}。`}
-          />
+          {showClips && (
+            <ProjectRow
+              href="/clips/"
+              type={projects.clipsType}
+              title={projects.clipsTitle}
+              summary={projects.clipsSummary}
+              edit={localEditor ? {
+                type: pagePath("projects", "clipsType"),
+                title: pagePath("projects", "clipsTitle"),
+                summary: pagePath("projects", "clipsSummary"),
+              } : undefined}
+            />
+          )}
+          {showNovelEntry && (
+            <ProjectRow
+              href="/novel/"
+              type={projects.novelType}
+              title={novelSeries.title}
+              summary={novelSeries.description}
+              edit={localEditor ? {
+                type: pagePath("projects", "novelType"),
+                title: novelSeriesPath("title"),
+                summary: novelSeriesPath("description"),
+              } : undefined}
+            />
+          )}
         </div>
       </section>
     </Card>

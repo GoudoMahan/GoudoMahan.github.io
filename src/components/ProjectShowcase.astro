@@ -1,0 +1,132 @@
+---
+import type { ProjectEntry } from "@/content/projects";
+import { editField, editImage, editLink, editList } from "@/utils/editable";
+import { projectItemPath } from "@/utils/editPaths";
+
+interface Props {
+  entry: ProjectEntry;
+  localEditor: boolean;
+}
+const { entry, localEditor } = Astro.props;
+const field = (key: string) => projectItemPath(entry.group.id, entry.id, key);
+const screen = (index: number, key: string) => field(`screens.${index}.${key}`);
+const screens = entry.screens ?? [];
+const hub = screens.findIndex((shot) => shot.hub);
+---
+<project-showcase class="block min-w-0">
+  <nav class="switches mb-3 flex flex-wrap gap-2" aria-label="切换项目截图">
+    {screens.map((shot,i)=>(
+      <button type="button" aria-pressed={i===0?"true":"false"} class="btn btn-sm rounded-lg" class:list={{"paired":hub>=0 && shot.record}}>
+        <span data-label>{shot.label}</span>
+      </button>
+    ))}
+    {hub>=0 && screens.some(shot=>shot.record) && (
+      <div class="w-full rounded-lg bg-base-200/70 p-3 text-sm">
+        <p class="mb-2 text-xs opacity-75">同队赛季胜出次数 · 点选一行切换车手</p>
+        {screens.map((shot,i)=>shot.record && (
+          <button type="button" data-peer={i} aria-pressed={i===0?"true":"false"} class="pair grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-lg px-2 py-2 hover:bg-base-100">
+            <span class="text-right" data-hub>{screens[hub].label}</span>
+            <span class="font-mono font-bold text-primary">↔ <span data-result>{shot.record}</span></span>
+            <span class="text-left" data-rival>{shot.label}</span>
+          </button>
+        ))}
+      </div>
+    )}
+
+  </nav>
+  <div class="slides" {...editList(field("screens"),"project-screen",localEditor)}>
+    {screens.map((shot,i)=>(
+      <figure data-center={i===hub?"true":undefined} data-active={i===0?"yes":"no"}>
+        <h2 class="edit-label font-bold" {...editField(screen(i,"label"),localEditor)}>{shot.label}</h2>
+        {shot.record && <p class="edit-label">对比记录 <span data-record {...editField(screen(i,"record"),localEditor)}>{shot.record}</span></p>}
+        <a class="block cursor-zoom-in overflow-hidden rounded-xl border border-base-content/10" href={shot.src} target="_blank" rel="noopener" aria-label={`放大查看${shot.label}`}>
+          <img src={shot.src} alt={shot.label} loading={i===0?"eager":"lazy"} class="w-full" {...editImage(screen(i,"src"),localEditor)} />
+        </a>
+        <figcaption class="mt-3 flex flex-wrap items-center gap-3 text-sm leading-relaxed text-base-content/80">
+          <span class="min-w-0 flex-1 basis-56 whitespace-pre-line break-words" {...editField(screen(i,"caption"),localEditor)}>{shot.caption}</span>
+          {shot.original ? <a href={shot.original.href} target="_blank" rel="noopener" class="link link-primary" {...editLink(screen(i,"original.label"),screen(i,"original.href"),localEditor)}>{shot.original.label}</a>
+          :localEditor && <button type="button" class="btn btn-sm" data-local-action data-new-link={screen(i,"original")}>＋ 添加原图链接</button>}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  {localEditor && <button class="btn btn-outline btn-sm mt-2" type="button" data-local-action data-append-item>＋ 新增截图</button>}
+  {entry.comparison && (
+    <div class="mt-6 rounded-xl bg-base-200/70 p-4">
+      <h2 class="font-bold">每百万预算的积分</h2>
+      <div class="drivers mt-2 space-y-3" {...editList(field("comparison"),"project-driver",localEditor)}>
+        {entry.comparison.map((row,i)=>(
+          <div class="py-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-1 text-sm">
+              <strong {...editField(field(`comparison.${i}.name`),localEditor)}>{row.name}</strong>
+              <span class="tabular-nums"><span data-points {...editField(field(`comparison.${i}.points`),localEditor)}>{row.points}</span> 分 ÷ <span data-price {...editField(field(`comparison.${i}.price`),localEditor)}>{row.price}</span> M = <output class="font-bold text-primary">{(Number(row.points)/Number(row.price)).toFixed(2)}</output> 分/M</span>
+            </div>
+            <div class="mt-2 h-2 overflow-hidden rounded-full bg-base-content/10"><div class="h-full rounded-full bg-primary" data-bar></div></div>
+          </div>
+        ))}
+      </div>
+      {localEditor && <button class="btn btn-outline btn-sm mt-2" type="button" data-local-action data-append-item>＋ 新增对比车手</button>}
+    </div>
+  )}
+</project-showcase>
+<style>
+  .switches > .paired {display:none}
+  .switches > button[aria-pressed=true] {background:#1457bd;color:white;border-color:transparent}
+  .pair[aria-pressed=true] {background:var(--color-base-100);box-shadow:inset 3px 0 #2975e2}
+  .switches > button {transition:none}
+  :global(html:not(.inplace-on)) figure[data-active=no], :global(html:not(.inplace-on)) .edit-label, :global(html.inplace-on) .switches {display:none}
+  :global(html.inplace-on) .slides, :global(html.inplace-on) .drivers {min-height:3rem}
+  :global(html.inplace-on) .drivers > div {padding-top:3rem}
+  :global(html.inplace-on) figure {padding:3rem 0;border-top:1px solid currentColor}
+  :global(html.inplace-on) [data-price], :global(html.inplace-on) [data-points] {display:inline-block;min-width:2rem;padding:.25rem}
+  :global(html.inplace-on) .edit-label {margin-bottom:1rem;min-height:2rem}
+  :global(html.inplace-on) img {max-height:17rem;object-fit:contain}
+  :global(html.inplace-on) figcaption span {min-height:1.5rem}
+</style>
+<script>
+  class ProjectShowcase extends HTMLElement {
+    private watcher?: MutationObserver;
+    connectedCallback(){
+      const tabs=Array.from(this.querySelectorAll<HTMLButtonElement>(".switches > button"));
+      const slides=Array.from(this.querySelectorAll("figure"));
+      tabs.forEach((tab,i)=>{
+        tab.onclick=()=>{
+          for(const pair of pairs)pair.setAttribute("aria-pressed",String(Number(pair.dataset.peer)===i));
+          tabs.forEach((t,j)=>{
+          t.setAttribute("aria-pressed",String(i===j));
+          slides[j].dataset.active=i===j?"yes":"no";
+        });
+        };
+      });
+      const pairs=Array.from(this.querySelectorAll<HTMLButtonElement>("[data-peer]"));
+      for(const pair of pairs) pair.onclick=()=>tabs[Number(pair.dataset.peer)].click();
+      const rows=Array.from(this.querySelectorAll<HTMLElement>(".drivers > div"));
+      const refresh=()=>{
+        slides.forEach((slide,i)=>{
+          const label=slide.querySelector("h2")?.textContent??"";
+          tabs[i].querySelector("[data-label]")!.textContent=label;
+        });
+        for(const pair of pairs){
+          const i=Number(pair.dataset.peer);
+          pair.querySelector("[data-hub]")!.textContent=this.querySelector("[data-center] h2")?.textContent??"";
+          pair.querySelector("[data-rival]")!.textContent=tabs[i].textContent;
+          pair.querySelector("[data-result]")!.textContent=slides[i].querySelector("[data-record]")?.textContent??"";
+        }
+        const scores=rows.map(row=>Number(row.querySelector("[data-points]")?.textContent)/Number(row.querySelector("[data-price]")?.textContent));
+        const max=Math.max(1,...scores.filter(Number.isFinite));
+        rows.forEach((row,i)=>{
+          const score=scores[i];
+          row.querySelector("output")!.textContent=Number.isFinite(score)?score.toFixed(2):"—";
+          row.querySelector<HTMLElement>("[data-bar]")!.style.width=Number.isFinite(score)?`${100*score/max}%`:"0%";
+        });
+      };
+      refresh();
+      this.watcher=new MutationObserver(refresh);
+      for(const field of this.querySelectorAll(".edit-label,[data-price],[data-points]")){
+        this.watcher.observe(field,{childList:true,subtree:true,characterData:true});
+      }
+    }
+    disconnectedCallback(){this.watcher?.disconnect()}
+  }
+  if(!customElements.get("project-showcase"))customElements.define("project-showcase",ProjectShowcase);
+</script>

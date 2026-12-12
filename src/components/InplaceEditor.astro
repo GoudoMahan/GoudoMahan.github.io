@@ -1,0 +1,1195 @@
+---
+/**
+ * 就地编辑层。只在本地开发服务里渲染，生产构建不包含这个组件。
+ * 页面模板只提供 data-edit* 标记，交互、保存与校验都在这里完成。
+ */
+---
+
+<div id="inplace-toolbar" class="inplace-toolbar">
+  <button id="inplace-toggle" type="button" aria-pressed="false">编辑模式</button>
+  <button id="inplace-new" type="button">新建内容</button>
+  <a href="/__local/edit#publish-panel">发布网站</a>
+  <a href="/__local/edit">完整编辑页</a>
+</div>
+
+<div id="inplace-item-bar" class="inplace-bar" hidden>
+  <span class="inplace-grip" data-act="drag" title="拖动排序">⠿</span>
+  <button type="button" data-act="up" title="上移">↑</button>
+  <button type="button" data-act="down" title="下移">↓</button>
+  <button type="button" data-act="delete" title="删除">删除</button>
+</div>
+
+<div id="inplace-list-bar" class="inplace-bar" hidden>
+  <button type="button" data-act="add">＋ 新增条目</button>
+</div>
+
+<dialog id="inplace-link" class="inplace-dialog">
+  <form id="inplace-link-form" method="dialog">
+    <h2>编辑链接</h2>
+    <label>显示文字 <input name="text" /></label>
+    <label>链接地址 <input name="href" /></label>
+    <div class="inplace-actions">
+      <button type="button" data-close>取消</button>
+      <button type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="inplace-image" class="inplace-dialog">
+  <form id="inplace-image-form" method="dialog">
+    <h2>更换图片</h2>
+    <label>图片地址 <input name="src" placeholder="/images/example.webp" /></label>
+    <label hidden data-caption>照片说明 <input name="caption" /></label>
+    <label>上传本地图片 <input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" /></label>
+    <div class="inplace-actions">
+      <button type="button" data-close>取消</button>
+      <button type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="inplace-body" class="inplace-dialog inplace-body-dialog">
+  <form id="inplace-body-form" method="dialog">
+    <h2>编辑正文</h2>
+    <div class="body-columns">
+      <label>Markdown 正文<textarea name="body" spellcheck="false" aria-label="Markdown 正文"></textarea></label>
+      <div>实时预览 · 仅 Markdown
+        <iframe title="正文实时预览" sandbox="" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+    <label hidden data-chapter-status>章节状态
+      <select name="chapterStatus">
+        <option value="pending">待补充（正文暂不显示）</option>
+        <option value="excerpt">已核对片段</option>
+        <option value="full">完整正文</option>
+      </select>
+    </label>
+    <div class="inplace-actions">
+      <button type="button" data-close>取消</button>
+      <button type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="inplace-new-dialog" class="inplace-dialog">
+  <form id="inplace-new-form" method="dialog">
+    <h2>新建内容</h2>
+    <label>类型
+      <select name="kind">
+        <option value="post">文章</option>
+        <option value="work">小说作品</option>
+        <option value="chapter">小说章节</option>
+      </select>
+    </label>
+    <label>标题 <input name="title" required /></label>
+    <label>地址 <input name="slug" required pattern="[a-z0-9][a-z0-9-]{0,63}" placeholder="例如 design-notes" /></label>
+    <label data-chapter>所属作品 <select name="work"></select></label>
+    <label data-chapter>目录序号 <input name="order" type="number" value="1" /></label>
+    <label data-chapter>章节编号显示 <input name="label" placeholder="例如 第 1 章" /></label>
+    <div class="inplace-actions">
+      <button type="button" data-close>取消</button>
+      <button type="submit">创建</button>
+    </div>
+  </form>
+</dialog>
+
+<p id="inplace-toast" class="inplace-toast" role="status" aria-live="polite" hidden></p>
+
+<script>
+  import { marked } from "marked";
+  import type { NovelWork } from "@/content/novel";
+  import { isSeq, parseDocument } from "yaml";
+
+  type Path = (string | number)[];
+  type CatalogEntry = {
+    key: string;
+    label: string;
+    file: string;
+    format: string;
+  };
+  type Loaded = {
+    key: string;
+    format: string;
+    source: string;
+    revision: string | null;
+  };
+  type Mutator = {
+    set(path: Path, value: unknown): void;
+    insert(path: Path, index: number, value: unknown): void;
+    remove(path: Path, index: number): void;
+    move(path: Path, from: number, to: number): void;
+    body(): string;
+    setBody(value: string): void;
+    toString(): string;
+  };
+
+  const state = {
+    on: false,
+    catalog: null as CatalogEntry[] | null,
+    docs: new Map<string, Loaded>(),
+    list: null as HTMLElement | null,
+    item: null as { list: HTMLElement; item: HTMLElement } | null,
+  };
+  let active: { el: HTMLElement; original: string; binding: string } | null =
+    null;
+  let drag: { list: HTMLElement; from: number; to: number } | null = null;
+  let toastTimer = 0;
+
+  const templates: Record<string, () => unknown> = {
+    action: () => ({ label: "新按钮", href: "/", icon: "" }),
+    keyword: () => ({ title: "新关键词", text: "" }),
+    skill: () => ({ name: "新技能", icon: "lucide:code-2", color: "#3d64a7" }),
+    competition: () => ({
+      id: `competition-${crypto.randomUUID().slice(0, 8)}`,
+      date: "",
+      title: "新经历",
+      results: [],
+    }),
+    result: () => ["新赛事", "新奖项"],
+    friend: () => ({
+      name: "新友链",
+      avatar: "/favicon.ico",
+      description: "",
+      url: "https://example.com",
+      type: "friend",
+    }),
+    "project-screen": () => ({label:"新界面",src:"/showcase/placeholder.svg",caption:"点击图片更换截图，点击此处编辑说明。"}),
+    "project-driver": () => ({name:"新车手",points:"0",price:"1"}),
+    "project-section": () => ({ title: "新小节", text: "填写项目内容" }),
+    "project-item": () => ({
+      id: `project-${crypto.randomUUID().slice(0, 8)}`,
+      type: "类别",
+      title: "新作品",
+      summary: "一句话说明这项作品。",
+      detail: "",
+    }),
+    "project-group": () => ({
+      id: `group-${crypto.randomUUID().slice(0, 8)}`,
+      title: "新分组",
+      items: [],
+    }),
+    "menu-item": () => ({
+      id: `menu-${crypto.randomUUID().slice(0, 8)}`,
+      text: "新菜单",
+      href: "/",
+      svg: "lucide:link",
+      target: "_self",
+    }),
+    "submenu-item": () => ({
+      id: `submenu-${crypto.randomUUID().slice(0, 8)}`,
+      text: "新子菜单",
+      href: "/",
+      svg: "lucide:link",
+      target: "_self",
+    }),
+    social: () => ({
+      href: "https://example.com",
+      ariaLabel: "新链接",
+      title: "新链接",
+      svg: "lucide:link",
+    }),
+    genre: () => "新类型",
+    paragraph: () => "新段落",
+    "synopsis-section": () => ({ heading: "新小节", paragraphs: ["新段落"] }),
+    "novel-image": () => ({
+      src: "/favicon.ico",
+      alt: "",
+      caption: "新图片说明",
+    }),
+  };
+
+  const message = (error: unknown) =>
+    error instanceof Error ? error.message : "操作失败，请重试。";
+
+  function toast(text: string, tone: "ok" | "error" = "ok") {
+    const element = document.querySelector<HTMLElement>("#inplace-toast");
+    if (!element) return;
+    element.textContent = text;
+    element.dataset.tone = tone;
+    element.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      element.hidden = true;
+    }, 3600);
+  }
+
+  function parseBinding(binding: string) {
+    const index = binding.indexOf("#");
+    const key = index < 0 ? binding : binding.slice(0, index);
+    const raw = index < 0 ? "" : binding.slice(index + 1);
+    const path: Path = raw
+      ? raw.split(".").map((part) => (/^\d+$/.test(part) ? Number(part) : part))
+      : [];
+    return { key, path };
+  }
+
+  async function catalog() {
+    if (state.catalog) return state.catalog;
+    const response = await fetch("/__local/content");
+    if (!response.ok) throw new Error(await response.text());
+    state.catalog = (await response.json()) as CatalogEntry[];
+    return state.catalog;
+  }
+
+  async function resolveKey(partial: string) {
+    const entries = await catalog();
+    if (entries.some((entry) => entry.key === partial)) return partial;
+    for (const extension of [".md", ".mdx"]) {
+      const candidate = `${partial}${extension}`;
+      if (entries.some((entry) => entry.key === candidate)) return candidate;
+    }
+    return partial;
+  }
+
+  async function load(key: string) {
+    const cached = state.docs.get(key);
+    if (cached) return cached;
+    const response = await fetch(
+      `/__local/content?key=${encodeURIComponent(key)}`,
+    );
+    if (!response.ok) throw new Error(await response.text());
+    const data = (await response.json()) as { source: string; revision: string };
+    const entry = (await catalog()).find((item) => item.key === key);
+    const loaded: Loaded = {
+      key,
+      format: entry?.format ?? "json",
+      source: data.source,
+      revision: data.revision,
+    };
+    state.docs.set(key, loaded);
+    return loaded;
+  }
+
+  function splitFrontmatter(source: string) {
+    const match = source.match(
+      /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n?/,
+    );
+    if (!match) return null;
+    return { frontmatter: match[1], body: source.slice(match[0].length) };
+  }
+
+  function joinFrontmatter(frontmatter: string, body: string) {
+    const head = frontmatter.replace(/\n+$/, "");
+    const tail = body === "" || body.startsWith("\n") ? body : `\n${body}`;
+    return `---\n${head}\n---\n${tail}`;
+  }
+
+  function createMutator(doc: Loaded): Mutator {
+    if (doc.format === "json") {
+      const data = JSON.parse(doc.source) as Record<string, unknown>;
+      const listAt = (path: Path) => {
+        const list = path.reduce<unknown>(
+          (node, part) => (node as Record<string, unknown>)?.[part as string],
+          data,
+        );
+        if (!Array.isArray(list)) throw new Error("这里不是列表。");
+        return list;
+      };
+      const parentOf = (path: Path) =>
+        path.slice(0, -1).reduce<Record<string, unknown>>(
+          (node, part) => node[part as string] as Record<string, unknown>,
+          data,
+        );
+      return {
+        set(path, value) {
+          if (!path.length) throw new Error("不能替换整个文档。");
+          parentOf(path)[path[path.length - 1] as string] = value;
+        },
+        insert(path, index, value) {
+          listAt(path).splice(index, 0, value);
+        },
+        remove(path, index) {
+          listAt(path).splice(index, 1);
+        },
+        move(path, from, to) {
+          const list = listAt(path);
+          const [moved] = list.splice(from, 1);
+          list.splice(to, 0, moved);
+        },
+        body() {
+          throw new Error("这个文档没有正文。");
+        },
+        setBody() {
+          throw new Error("这个文档没有正文。");
+        },
+        toString() {
+          return `${JSON.stringify(data, null, 2)}\n`;
+        },
+      };
+    }
+
+    const markdown = doc.format === "markdown" || doc.format === "mdx";
+    const parts = markdown ? splitFrontmatter(doc.source) : null;
+    if (markdown && !parts) {
+      throw new Error("文章开头需要两行 --- 包围的元数据。");
+    }
+    const document_ = parseDocument(parts ? parts.frontmatter : doc.source);
+    if (document_.errors.length) {
+      throw new Error("YAML 有格式错误，请先修正。");
+    }
+    let body = parts?.body ?? "";
+    const seqAt = (path: Path) => {
+      const node = document_.getIn(path, true);
+      if (!isSeq(node)) throw new Error("这里不是列表。");
+      return node;
+    };
+    return {
+      set(path, value) {
+        document_.setIn(path, value);
+      },
+      insert(path, index, value) {
+        seqAt(path).items.splice(index, 0, document_.createNode(value));
+      },
+      remove(path, index) {
+        seqAt(path).items.splice(index, 1);
+      },
+      move(path, from, to) {
+        const node = seqAt(path);
+        const [moved] = node.items.splice(from, 1);
+        node.items.splice(to, 0, moved);
+      },
+      body() {
+        return body;
+      },
+      setBody(value) {
+        body = value;
+      },
+      toString() {
+        return parts
+          ? joinFrontmatter(document_.toString(), body)
+          : document_.toString();
+      },
+    };
+  }
+
+  async function commit(
+    bindings: string[],
+    mutate: (mutator: Mutator, path: (binding: string) => Path) => void,
+    options: { reload?: boolean } = {},
+  ) {
+    const key = await resolveKey(parseBinding(bindings[0]).key);
+    const doc = await load(key);
+    const mutator = createMutator(doc);
+    mutate(mutator, (binding) => parseBinding(binding).path);
+    const source = mutator.toString();
+    if (source === doc.source) {
+      toast("内容没有变化。");
+      return;
+    }
+    const response = await fetch(
+      `/__local/content?key=${encodeURIComponent(key)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source, revision: doc.revision }),
+      },
+    );
+    if (!response.ok) {
+      state.docs.delete(key);
+      throw new Error(await response.text());
+    }
+    const result = (await response.json()) as { revision: string };
+    state.docs.set(key, { ...doc, source, revision: result.revision });
+    toast("已保存到本地文件。");
+    if (options.reload) window.setTimeout(() => location.reload(), 250);
+  }
+
+  async function upload(file: File, current: string) {
+    const dir = current.startsWith("/novel/")
+      ? current.split("/").slice(1, 3).join("/")
+      : "images";
+    const response = await fetch(
+      `/__local/upload?dir=${encodeURIComponent(dir)}&name=${encodeURIComponent(file.name)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        body: file,
+      },
+    );
+    if (!response.ok) throw new Error(await response.text());
+    return (await response.json() as { url: string }).url;
+  }
+
+  function itemIndex(list: HTMLElement, item: HTMLElement) {
+    return Array.from(list.children).indexOf(item);
+  }
+
+  function setMode(on: boolean) {
+    state.on = on;
+    document.documentElement.classList.toggle("inplace-on", on);
+    sessionStorage.setItem("inplace-edit", on ? "1" : "0");
+    const button = document.querySelector<HTMLElement>("#inplace-toggle");
+    if (button) {
+      button.setAttribute("aria-pressed", String(on));
+      button.textContent = on ? "退出编辑" : "编辑模式";
+    }
+    if (!on) {
+      hideBars();
+      void finishActiveEdit(false);
+    }
+  }
+
+  function hideBars() {
+    for (const id of ["inplace-item-bar", "inplace-list-bar"]) {
+      const bar = document.querySelector<HTMLElement>(`#${id}`);
+      if (bar) bar.hidden = true;
+    }
+    state.list = null;
+    state.item = null;
+  }
+
+  async function finishActiveEdit(save: boolean) {
+    const current = active;
+    if (!current) return;
+    active = null;
+    const element = current.el;
+    delete element.dataset.inplaceActive;
+    element.removeAttribute("contenteditable");
+    const value = (element.innerText ?? element.textContent ?? "")
+      .replace(/\r\n/g, "\n")
+      .replace(/\s+$/, "");
+    if (!save || value === current.original) {
+      element.textContent = current.original;
+      return;
+    }
+    element.textContent = value;
+    try {
+      await commit([current.binding], (mutator, path) => {
+        mutator.set(path(current.binding), value);
+      });
+    } catch (error) {
+      element.textContent = current.original;
+      toast(message(error), "error");
+    }
+  }
+
+  function startText(element: HTMLElement) {
+    if (active?.el === element) return;
+    void finishActiveEdit(true);
+    const original = element.textContent ?? "";
+    active = { el: element, original, binding: element.dataset.edit ?? "" };
+    element.dataset.inplaceActive = "1";
+    try {
+      element.contentEditable = "plaintext-only";
+    } catch {
+      element.contentEditable = "true";
+    }
+    if (element.contentEditable !== "plaintext-only") {
+      element.contentEditable = "true";
+    }
+    element.focus();
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  }
+
+  function openDialog(id: string) {
+    const dialog = document.querySelector<HTMLDialogElement>(`#${id}`);
+    dialog?.querySelector("[role=alert]")?.remove();
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  function closeDialog(id: string) {
+    const dialog = document.querySelector<HTMLDialogElement>(`#${id}`);
+    if (dialog?.open) dialog.close();
+  }
+
+  async function openLinkDialog(element: HTMLElement) {
+    const form = document.querySelector<HTMLFormElement>("#inplace-link-form");
+    if (!form) return;
+    const adding = element.dataset.newLink;
+    form.querySelector("h2")!.textContent = adding ? "添加链接" : "编辑链接";
+    form.dataset.binding = adding ?? element.dataset.edit ?? "";
+    form.dataset.hrefBinding = element.dataset.editHref ?? "";
+    (form.elements.namedItem("text") as HTMLInputElement).value =
+      adding ? "" : element.dataset.editText ?? element.textContent?.trim() ?? "";
+    (form.elements.namedItem("href") as HTMLInputElement).value =
+      element.getAttribute("href") ??
+      element.closest("a")?.getAttribute("href") ??
+      "";
+    openDialog("inplace-link");
+  }
+
+  async function openImageDialog(element: HTMLElement) {
+    const form = document.querySelector<HTMLFormElement>("#inplace-image-form");
+    if (!form) return;
+    form.reset();
+    const adding = element.dataset.newPhoto;
+    form.querySelector("h2")!.textContent = adding ? "添加照片" : "更换图片";
+    form.querySelector<HTMLElement>("[data-caption]")!.hidden = !adding;
+    const source = element.dataset.currentSrc ?? element.getAttribute("src") ?? "";
+    const usable =
+      source.startsWith("/") && !source.includes("/_image") && !source.includes("/@fs")
+        ? source
+        : "";
+    form.dataset.binding = adding ?? element.dataset.editImage ?? "";
+    (form.elements.namedItem("src") as HTMLInputElement).value = usable;
+    (form.elements.namedItem("file") as HTMLInputElement).value = "";
+    openDialog("inplace-image");
+  }
+
+  function previewBody(form: HTMLFormElement) {
+    const input = form.querySelector("textarea")!;
+    const frame = form.querySelector("iframe")!;
+    const html = marked.parse(input.value, { async: false });
+    frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src http: https: data:; base-uri 'none'; form-action 'none'">
+      <style>body{margin:16px;color:#172c43;font:16px/1.8 system-ui;overflow-wrap:anywhere}img{max-width:100%}pre,blockquote{padding:10px;background:#f2f5fa;white-space:pre-wrap;margin:10px 0}table{border-collapse:collapse}td,th{border:1px solid #ccd6df;padding:5px}a{pointer-events:none}</style>
+      ${html}`;
+  }
+
+  async function openBodyDialog(element: HTMLElement) {
+    const form = document.querySelector<HTMLFormElement>("#inplace-body-form");
+    if (!form) return;
+    const binding = element.dataset.editBody ?? "";
+    try {
+      const key = await resolveKey(parseBinding(binding).key);
+      const doc = await load(key);
+      const mutator = createMutator(doc);
+      const chapter = key.startsWith("chapter:");
+      form.querySelector<HTMLElement>("[data-chapter-status]")!.hidden = !chapter;
+      if (chapter) {
+        const metadata = parseDocument(splitFrontmatter(doc.source)!.frontmatter);
+        form.querySelector("select")!.value = String(metadata.get("status") ?? "pending");
+      }
+      form.dataset.key = key;
+      (form.elements.namedItem("body") as HTMLTextAreaElement).value =
+        mutator.body();
+      previewBody(form);
+      openDialog("inplace-body");
+    } catch (error) {
+      toast(message(error), "error");
+    }
+  }
+
+  async function openNewDialog(kind = "post") {
+    const form = document.querySelector<HTMLFormElement>("#inplace-new-form");
+    if (!form) return;
+    form.reset();
+    const select = form.elements.namedItem("work") as HTMLSelectElement;
+    select.replaceChildren();
+    try {
+      const data = JSON.parse((await load("novel")).source) as {
+        works: { id: string; title: string }[];
+      };
+      for (const work of data.works) {
+        select.append(new Option(`${work.title}（${work.id}）`, work.id));
+      }
+    } catch (error) {
+      toast(message(error), "error");
+      return;
+    }
+    form.querySelector("select")!.value = kind;
+    syncNewForm(form);
+    openDialog("inplace-new-dialog");
+  }
+
+  function syncNewForm(form: HTMLFormElement) {
+    const kind = (form.elements.namedItem("kind") as HTMLSelectElement).value;
+    for (const label of form.querySelectorAll<HTMLElement>("[data-chapter]")) {
+      label.hidden = kind !== "chapter";
+    }
+  }
+
+  async function createDocument(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const kind = String(data.get("kind"));
+    const title = String(data.get("title")).trim();
+    const slug = String(data.get("slug")).trim();
+    if (!title || !slug) return;
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Shanghai",
+      dateStyle: "short",
+    }).format(new Date());
+    if (kind === "work") {
+      const { works }: { works: NovelWork[] } = JSON.parse((await load("novel")).source);
+      if (works.some((work) => work.id === slug)) throw new Error("该作品地址已被使用。");
+      const chapters = (await catalog()).filter((item) => item.key.startsWith(`chapter:${slug}/`));
+      if (chapters.length && !confirm(`此地址已有 ${chapters.length} 个章节文件，创建后将重新关联。继续吗？`)) return;
+      const order = Math.max(0, ...works.map((work) => work.order)) + 1;
+      const work: NovelWork = {
+        id: slug, title, order, worldline: `作品 ${order}`, genres: [],
+        status: "创作中", edition: "初稿", tagline: "待补充简介",
+        cover: { src: "/logo.png", alt: title, caption: "" },
+        spoilerNotice: "以下内容涉及剧情", fullTextStatus: "正文整理中",
+        scale: { chapters: null, nodes: null, note: "" },
+        synopsis: [{ heading: "故事梗概", paragraphs: ["待补充"] }],
+        gallery: [], disclaimer: "本作品为虚构故事。",
+      };
+      await commit(["novel#works"], (mutator) => mutator.insert(["works"], works.length, work));
+      location.href = `/novel/${slug}/`;
+      return;
+    }
+    if (kind === "chapter" && !data.get("work")) throw new Error("请先创建小说作品。");
+    const key =
+      kind === "chapter"
+        ? `chapter:${String(data.get("work"))}/${slug}.md`
+        : `post:${slug}.md`;
+    const source =
+      kind === "chapter"
+        ? `---\nwork: ${JSON.stringify(String(data.get("work")))}\nchapterId: ${JSON.stringify(slug)}\norder: ${Number(data.get("order")) || 1}\nlabel: ${JSON.stringify(String(data.get("label")).trim() || slug)}\ntitle: ${JSON.stringify(title)}\nstatus: "pending"\ndraft: false\n---\n\n`
+        : `---\ntitle: ${JSON.stringify(title)}\ndescription: ""\npubDate: "${today}"\ndraft: true\n---\n\n`;
+    const response = await fetch(
+      `/__local/content?key=${encodeURIComponent(key)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source, revision: null }),
+      },
+    );
+    if (!response.ok) throw new Error(await response.text());
+    closeDialog("inplace-new-dialog");
+    toast("已创建，正在打开新页面。");
+    location.href =
+      kind === "chapter"
+        ? `/novel/${String(data.get("work"))}/${slug}/`
+        : `/blog/${slug}/`;
+  }
+
+  function positionBars(list: HTMLElement, item: HTMLElement | null) {
+    const itemBar = document.querySelector<HTMLElement>("#inplace-item-bar");
+    const listBar = document.querySelector<HTMLElement>("#inplace-list-bar");
+    if (!itemBar || !listBar) return;
+    if (item) {
+      const rect = item.getBoundingClientRect();
+      itemBar.hidden = false;
+      itemBar.style.top = `${Math.max(4, rect.top + 4)}px`;
+      itemBar.style.left = `${Math.max(4, rect.right - itemBar.offsetWidth - 4)}px`;
+    } else {
+      itemBar.hidden = true;
+    }
+    const listRect = list.getBoundingClientRect();
+    listBar.hidden = list.dataset.editTemplate === "home-pick";
+    listBar.style.top = `${listRect.bottom + 4}px`;
+    listBar.style.left = `${Math.max(4, listRect.left)}px`;
+  }
+
+  function onHover(event: MouseEvent) {
+    if (!state.on || drag) return;
+    const target = event.target as HTMLElement;
+    if (target.closest("#inplace-item-bar, #inplace-list-bar")) return;
+    if (target.closest("[data-inplace-active]")) return;
+    const list = target.closest<HTMLElement>("[data-edit-list]");
+    if (!list) {
+      hideBars();
+      return;
+    }
+    let item: HTMLElement | null = target === list ? null : target;
+    while (item && item.parentElement !== list) item = item.parentElement;
+    if (item && item.parentElement !== list) item = null;
+    state.list = list;
+    state.item = item ? { list, item } : null;
+    positionBars(list, item);
+  }
+
+  async function runItemAction(action: string) {
+    const list = state.list;
+    if (!list) return;
+    const binding = list.dataset.editList ?? "";
+    if (action === "add") {
+      const template = templates[list.dataset.editTemplate ?? ""];
+      if (!template) {
+        toast("这个列表暂不支持新增。", "error");
+        return;
+      }
+      await commit([binding], (mutator, path) => {
+        mutator.insert(path(binding), list.children.length, template());
+      }, { reload: true });
+      return;
+    }
+    const current = state.item;
+    if (!current) return;
+    const index = itemIndex(current.list, current.item);
+    const total = current.list.children.length;
+    const options = { reload: true };
+    if (action === "delete") {
+      if (!confirm(list.dataset.editTemplate === "home-pick" ? "从首页移除这张卡片？原作品将保留。" : "删除这一项？保存后生效。")) return;
+      await commit([binding], (mutator, path) => {
+        mutator.remove(path(binding), index);
+      }, options);
+      return;
+    }
+    const to = action === "up" ? index - 1 : index + 1;
+    if (to < 0 || to >= total) return;
+    await commit([binding], (mutator, path) => {
+      mutator.move(path(binding), index, to);
+    }, options);
+  }
+
+  async function onClick(event: MouseEvent) {
+    const target = event.target as HTMLElement;
+    if (target.closest("#inplace-toggle")) {
+      setMode(!state.on);
+      return;
+    }
+    if (target.closest("#inplace-new")) {
+      await openNewDialog();
+      return;
+    }
+    const close = target.closest<HTMLElement>("[data-close]");
+    if (close) {
+      const dialog = close.closest("dialog");
+      if (dialog) dialog.close();
+      return;
+    }
+    const action = target.closest<HTMLElement>("#inplace-item-bar [data-act], #inplace-list-bar [data-act]");
+    if (action) {
+      const name = action.dataset.act ?? "";
+      if (name !== "drag") {
+        try {
+          await runItemAction(name);
+        } catch (error) {
+          toast(message(error), "error");
+        }
+      }
+      return;
+    }
+    if (!state.on) return;
+    if (target.closest("[data-inplace-active]")) return;
+    const control = target.closest<HTMLElement>("[data-local-action]");
+    if (control) {
+      event.preventDefault();
+      hideBars();
+      try {
+        if (control.hasAttribute("data-pick-open")) {
+          document.querySelector<HTMLFormElement>("#inplace-picks-form")?.reset();
+          openDialog("inplace-picks");
+        }
+        else if (control.hasAttribute("data-append-item")) {
+          const list = control.previousElementSibling;
+          if (!(list instanceof HTMLElement) || !list.dataset.editList) return;
+          state.list = list;
+          state.item = null;
+          await runItemAction("add");
+        }
+        else if (control.dataset.newLink) await openLinkDialog(control);
+        else if (control.dataset.newPhoto) await openImageDialog(control);
+        else if (control.hasAttribute("data-new-work")) await openNewDialog("work");
+        else if (control.dataset.removeWork) {
+          const { works }: { works: NovelWork[] } = JSON.parse((await load("novel")).source);
+          const index = works.findIndex((work) => work.id === control.dataset.removeWork);
+          if (index < 0) throw new Error("作品已变更，请刷新。");
+          if (!confirm(`从目录删除《${works[index].title}》及其作品页？章节和图片文件会保留，章节将停止展示。`)) return;
+          await commit(["novel#works"], (mutator) => mutator.remove(["works"], index), { reload: true });
+        }
+      } catch (error) {
+        toast(message(error), "error");
+      }
+      return;
+    }
+    const field = target.closest<HTMLElement>("[data-edit]");
+    if (field) {
+      event.preventDefault();
+      event.stopPropagation();
+      hideBars();
+      if (field.dataset.editHref) await openLinkDialog(field);
+      else startText(field);
+      return;
+    }
+    const image = target.closest<HTMLElement>("[data-edit-image]");
+    if (image) {
+      event.preventDefault();
+      event.stopPropagation();
+      hideBars();
+      await openImageDialog(image);
+      return;
+    }
+    const body = target.closest<HTMLElement>("[data-edit-body]");
+    if (body) {
+      event.preventDefault();
+      event.stopPropagation();
+      hideBars();
+      await openBodyDialog(body);
+    }
+  }
+
+  function onPointerDown(event: PointerEvent) {
+    const grip = (event.target as HTMLElement).closest<HTMLElement>(
+      "#inplace-item-bar [data-act='drag']",
+    );
+    const current = state.item;
+    if (!grip || !current || !event.isPrimary) return;
+    const from = itemIndex(current.list, current.item);
+    drag = { list: current.list, from, to: from };
+    grip.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  function onPointerMove(event: PointerEvent) {
+    const grip = (event.target as HTMLElement).closest<HTMLElement>(
+      "#inplace-item-bar [data-act='drag']",
+    );
+    if (!drag || !grip?.hasPointerCapture(event.pointerId)) return;
+    const candidates = Array.from(drag.list.children) as HTMLElement[];
+    const crossing = candidates.findIndex((other) => {
+      const rect = other.getBoundingClientRect();
+      return event.clientY < rect.top + rect.height / 2;
+    });
+    const boundary = crossing === -1 ? candidates.length : crossing;
+    const to = boundary > drag.from ? boundary - 1 : boundary;
+    for (const other of candidates) {
+      other.classList.remove("inplace-drop-before", "inplace-drop-after");
+    }
+    if (to !== drag.from) {
+      candidates[to]?.classList.add(
+        to < drag.from ? "inplace-drop-before" : "inplace-drop-after",
+      );
+    }
+    drag.to = to;
+  }
+
+  async function onPointerUp(event: PointerEvent) {
+    const grip = (event.target as HTMLElement).closest<HTMLElement>(
+      "#inplace-item-bar [data-act='drag']",
+    );
+    if (!drag || !grip?.hasPointerCapture(event.pointerId)) return;
+    const { list, from, to } = drag;
+    drag = null;
+    for (const other of Array.from(list.children)) {
+      other.classList.remove("inplace-drop-before", "inplace-drop-after");
+    }
+    if (to === from) return;
+    const binding = list.dataset.editList ?? "";
+    try {
+      await commit([binding], (mutator, path) => {
+        mutator.move(path(binding), from, to);
+      }, { reload: true });
+    } catch (error) {
+      toast(message(error), "error");
+    }
+  }
+
+  function onKeydown(event: KeyboardEvent) {
+    if (!active || event.isComposing) return;
+    const multiline =
+      active.el.classList.contains("whitespace-pre-line") ||
+      active.original.includes("\n");
+    if (event.key === "Escape") {
+      event.preventDefault();
+      void finishActiveEdit(false);
+      return;
+    }
+    if (event.key === "Enter" && (!multiline || event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      void finishActiveEdit(true);
+    }
+  }
+
+  async function onSubmit(event: SubmitEvent) {
+    const form = event.target as HTMLFormElement;
+    if (!form.id.startsWith("inplace-")) return;
+    event.preventDefault();
+    const data = new FormData(form);
+    const errorBox = form.querySelector("[role=alert]");
+    errorBox?.remove();
+    try {
+      if(form.id==="inplace-picks-form"){
+        const selected=data.getAll("pick").map(String);
+        const {home}=JSON.parse((await load("pages")).source) as {home:{picks:{id:string}[]}};
+        const kept=home.picks.filter(row=>selected.includes(row.id));
+        const added=selected.filter(id=>!kept.some(row=>row.id===id)).map(id=>({id,label:"",caption:"",cover:""}));
+        await commit(["pages#home.picks"],(m,path)=>{
+          m.set(path("pages#home.picks"),[...kept,...added]);
+          m.set(path("pages#home.recentCount"),Number(data.get("recentCount")));
+        },{reload:true});
+        closeDialog("inplace-picks");
+        return;
+      }
+      if (form.id === "inplace-link-form") {
+        const text = String(data.get("text") ?? "").trim();
+        const href = String(data.get("href") ?? "").trim();
+        const textBinding = form.dataset.binding ?? "";
+        const hrefBinding = form.dataset.hrefBinding ?? "";
+        if (!href || !text) throw new Error("请填写显示文字和链接地址。");
+        await commit([textBinding, hrefBinding].filter(Boolean), (mutator, path) => {
+          if (!hrefBinding && (textBinding.endsWith(".link") || textBinding.endsWith(".original"))) {
+            mutator.set(path(textBinding), { label: text, href });
+            return;
+          }
+          mutator.set(path(textBinding), text);
+          if (hrefBinding) mutator.set(path(hrefBinding), href);
+        }, { reload: true });
+        closeDialog("inplace-link");
+        return;
+      }
+      if (form.id === "inplace-image-form") {
+        const binding = form.dataset.binding ?? "";
+        const current = String(data.get("src") ?? "").trim();
+        const file = (form.elements.namedItem("file") as HTMLInputElement)
+          .files?.[0];
+        const next = file ? await upload(file, current) : current;
+        if (!next) {
+          throw new Error("请填写图片地址或选择文件。");
+        }
+        const adding = binding.endsWith(".photo");
+        const replacing = binding.endsWith(".photo.src");
+        let dimensions: { width: number; height: number } | undefined;
+        if (adding || replacing) {
+          if (!/^(?:\/(?!\/)|https?:\/\/)/i.test(next)) throw new Error("请输入站内路径或 HTTP(S) 图片地址。");
+          const image = new Image();
+          image.src = next;
+          await image.decode().catch(() => { throw new Error("无法读取照片，请检查地址或文件。"); });
+          dimensions = { width: image.naturalWidth, height: image.naturalHeight };
+        }
+        await commit([binding], (mutator, path) => {
+          const field = path(binding);
+          if (adding) {
+            mutator.set(field, { src: next, caption: String(data.get("caption")).trim(), ...dimensions });
+          } else {
+            mutator.set(field, next);
+            if (dimensions) {
+              mutator.set([...field.slice(0, -1), "width"], dimensions.width);
+              mutator.set([...field.slice(0, -1), "height"], dimensions.height);
+            }
+          }
+        }, { reload: true });
+        closeDialog("inplace-image");
+        return;
+      }
+      if (form.id === "inplace-body-form") {
+        const key = form.dataset.key ?? "";
+        const body = String(data.get("body") ?? "");
+        await commit([key], (mutator) => {
+          mutator.setBody(body);
+          if (key.startsWith("chapter:")) mutator.set(["status"], data.get("chapterStatus"));
+        }, { reload: true });
+        closeDialog("inplace-body");
+        return;
+      }
+      if (form.id === "inplace-new-form") {
+        await createDocument(form);
+      }
+    } catch (error) {
+      const alert = document.createElement("p");
+      alert.setAttribute("role", "alert");
+      alert.textContent = message(error);
+      form.querySelector(".inplace-actions")?.before(alert);
+    }
+  }
+
+  function onChange(event: Event) {
+    const target = event.target as HTMLElement;
+    if (target.id === "inplace-new-form" || target.closest("#inplace-new-form")) {
+      const form = document.querySelector<HTMLFormElement>("#inplace-new-form");
+      if (form) syncNewForm(form);
+    }
+  }
+
+  function onPaste(event: ClipboardEvent) {
+    const element = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-inplace-active]",
+    );
+    if (!element) return;
+    event.preventDefault();
+    const text = event.clipboardData?.getData("text/plain") ?? "";
+    document.execCommand("insertText", false, text);
+  }
+
+  if (!(window as unknown as { __inplaceReady?: boolean }).__inplaceReady) {
+    (window as unknown as { __inplaceReady?: boolean }).__inplaceReady = true;
+    document.addEventListener("click", (event) => {
+      void onClick(event);
+    }, true);
+    document.addEventListener("mouseover", onHover);
+    document.addEventListener("submit", (event) => {
+      void onSubmit(event);
+    });
+    document.addEventListener("change", onChange);
+    let previewTimer = 0;
+    document.addEventListener("input", (event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLTextAreaElement) || input.form?.id !== "inplace-body-form") return;
+      window.clearTimeout(previewTimer);
+      const form = input.form;
+      previewTimer = window.setTimeout(() => previewBody(form), 120);
+    });
+    document.addEventListener("keydown", onKeydown, true);
+    document.addEventListener("focusout", (event) => {
+      const element = (event.target as HTMLElement).closest?.(
+        "[data-inplace-active]",
+      );
+      if (element && active?.el === element) void finishActiveEdit(true);
+    });
+    document.addEventListener("paste", onPaste);
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("pointermove", onPointerMove);
+    document.addEventListener("pointerup", (event) => {
+      void onPointerUp(event);
+    });
+    document.addEventListener("scroll", () => {
+      if (!drag) hideBars();
+    }, true);
+    document.addEventListener("astro:page-load", () => {
+      setMode(sessionStorage.getItem("inplace-edit") === "1");
+    });
+    setMode(sessionStorage.getItem("inplace-edit") === "1");
+  }
+</script>
+
+<style is:global>
+  .inplace-toolbar {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 90;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid #9aaec3;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #172c43;
+    font: 14px/1.4 system-ui, "Microsoft YaHei", sans-serif;
+    box-shadow: 0 6px 20px rgb(15 35 60 / 18%);
+  }
+  .inplace-toolbar button,
+  .inplace-toolbar a,
+  .inplace-bar button,
+  .inplace-grip,
+  .inplace-dialog button {
+    box-sizing: border-box;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 1px solid #9aaec3;
+    border-radius: 6px;
+    background: #fff;
+    padding: 6px 10px;
+    text-decoration: none;
+  }
+  .inplace-toolbar #inplace-toggle[aria-pressed="true"] {
+    background: #165a9f;
+    border-color: #165a9f;
+    color: #fff;
+  }
+  .inplace-bar {
+    position: fixed;
+    z-index: 95;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px;
+    border: 1px solid #9aaec3;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgb(15 35 60 / 20%);
+  }
+  .inplace-bar[hidden] {
+    display: none;
+  }
+  .inplace-grip {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    color: #165a9f;
+    background: #edf4fb;
+  }
+  .inplace-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 72px;
+    z-index: 99;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #172c43;
+    color: #fff;
+    font: 14px/1.4 system-ui, "Microsoft YaHei", sans-serif;
+    box-shadow: 0 6px 20px rgb(15 35 60 / 25%);
+  }
+  .inplace-toast[data-tone="error"] {
+    background: #8f1d1d;
+  }
+  .inplace-dialog {
+    width: min(92vw, 560px);
+    border: 1px solid #9aaec3;
+    border-radius: 12px;
+    padding: 20px;
+    color: #172c43;
+    font: 15px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+  }
+  .inplace-dialog::backdrop {
+    background: rgb(9 19 30 / 45%);
+  }
+  .inplace-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+  .inplace-dialog label {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .inplace-dialog input,
+  .inplace-dialog select,
+  .inplace-dialog textarea {
+    box-sizing: border-box;
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    border: 1px solid #9aaec3;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #fff;
+  }
+  .inplace-body-dialog {
+    width: min(94vw, 1200px);
+  }
+  html:not(.inplace-on) [data-local-action], .inplace-dialog [hidden] { display: none; }
+  .inplace-dialog [role=alert] { color: #ad2636; }
+  .body-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .body-columns iframe { display:block; margin-top:4px; width:100%; height:60vh; background:white; border:1px solid #9aaec3; border-radius:6px; }
+  @media(max-width: 700px) {
+    .body-columns { grid-template-columns: minmax(0,1fr); gap:4px; }
+    .inplace-body-dialog .body-columns textarea, .body-columns iframe { height:30vh; min-height:0; }
+  }
+  .body-columns textarea {
+    height:60vh;
+  }
+  .inplace-body-dialog textarea {
+    min-height: 60vh;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 14px;
+  }
+  .inplace-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  html.inplace-on [data-edit],
+  html.inplace-on [data-edit-image],
+  html.inplace-on [data-edit-body] {
+    outline: 1px dashed transparent;
+    outline-offset: 2px;
+    cursor: text;
+  }
+  html.inplace-on [data-edit-image],
+  html.inplace-on [data-edit-body] {
+    cursor: pointer;
+  }
+  html.inplace-on [data-edit]:hover,
+  html.inplace-on [data-edit-image]:hover,
+  html.inplace-on [data-edit-body]:hover {
+    outline-color: #165a9f;
+    background-color: rgb(22 90 159 / 8%);
+  }
+  html.inplace-on [data-edit-list]:hover {
+    box-shadow: -3px 0 0 #165a9f;
+  }
+  html.inplace-on [data-inplace-active] {
+    outline: 2px solid #165a9f !important;
+    background-color: #fff !important;
+    color: #111 !important;
+  }
+  html.inplace-on .inplace-drop-before {
+    box-shadow: inset 0 2px 0 #165a9f;
+  }
+  html.inplace-on .inplace-drop-after {
+    box-shadow: inset 0 -2px 0 #165a9f;
+  }
+</style>

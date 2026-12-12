@@ -1,5 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
+import Benchmark from "@/components/Benchmark.astro";
+import ProjectShowcase from "@/components/ProjectShowcase.astro";
 import Card from "@/components/temple/Card.astro";
 import {
   type ProjectEntry,
@@ -7,13 +9,10 @@ import {
   projectHref,
 } from "@/content/projects";
 import { isPathVisible } from "@/content/visibility";
-import {
-  editorPath,
-  isLocalEditor,
-  projectFields,
-  projectRevision,
-} from "@/integration/projectEditor";
+import { isLocalEditor } from "@/integration/projectEditor";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { editField, editImage, editLink, editList } from "@/utils/editable";
+import { projectGroupPath, projectItemPath } from "@/utils/editPaths";
 
 export function getStaticPaths() {
   return projectEntries.map((entry) => ({
@@ -28,7 +27,10 @@ const index = projectEntries.findIndex((item) => item.id === entry.id);
 const previous = index > 0 ? projectEntries[index - 1] : undefined;
 const next =
   index < projectEntries.length - 1 ? projectEntries[index + 1] : undefined;
+const intro = entry.screens && entry.detail ? "detail" : "summary";
 const groupVisible = isPathVisible("/project");
+const itemPath = (field: string) =>
+  projectItemPath(entry.group.id, entry.id, field);
 ---
 
 <BaseLayout title={entry.title} description={entry.summary}>
@@ -41,28 +43,60 @@ const groupVisible = isPathVisible("/project");
     </nav>
 
     <div class="mt-2 flex flex-wrap items-center gap-2">
-      <span class="badge badge-primary">{entry.type}</span>
-      <span class="badge badge-ghost">{entry.group.title}</span>
+      <span class="badge badge-primary" {...editField(itemPath("type"), localEditor)}>{entry.type}</span>
+      <span class="badge badge-ghost" {...editField(projectGroupPath(entry.group.id, "title"), localEditor)}>{entry.group.title}</span>
     </div>
 
-    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">{entry.title}</h1>
-    <p class="mt-3 max-w-prose leading-relaxed text-base-content/85">{entry.summary}</p>
-  </Card>
-
-  <Card class="px-5 py-6 sm:px-8 sm:py-7">
-    {entry.detail ? (
-      <p class="max-w-prose whitespace-pre-line break-words leading-relaxed text-base-content/85">{entry.detail}</p>
-    ) : (
-      <p class="text-sm text-base-content/70">这项作品暂时没有补充说明。</p>
-    )}
-
-    {entry.link && (
-      <a href={entry.link.href} class="btn btn-outline btn-sm mt-4">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl" {...editField(itemPath("title"), localEditor)}>{entry.title}</h1>
+    <p class="mt-3 max-w-prose whitespace-pre-line break-words leading-relaxed text-base-content/85" {...editField(itemPath(intro), localEditor)}>{entry[intro]}</p>
+    <div class="flex flex-wrap gap-x-3">
+    {entry.screens && entry.link && (
+      <a href={entry.link.href} class="btn btn-primary btn-sm mt-4" {...editLink(itemPath("link.label"), itemPath("link.href"), localEditor)}>
         {entry.link.label}
         <Icon name="lucide:arrow-up-right" class="h-4 w-4" aria-hidden="true" />
       </a>
     )}
+    {entry.secondary && (
+      <a class="btn btn-outline btn-sm mt-4" href={entry.secondary.href} {...editLink(itemPath("secondary.label"), itemPath("secondary.href"),localEditor)}>{entry.secondary.label}</a>
+    )}
+    </div>
+  </Card>
 
+  <Card class="px-5 py-6 sm:px-8 sm:py-7">
+    {!entry.screens && (entry.detail ? (
+      <p class="max-w-prose whitespace-pre-line break-words leading-relaxed text-base-content/85" {...editField(itemPath("detail"), localEditor)}>{entry.detail}</p>
+    ) : (
+      <p class="text-sm text-base-content/70" {...editField(itemPath("detail"), localEditor)}>这项作品暂时没有补充说明。</p>
+    ))}
+
+    {entry.screens && <ProjectShowcase entry={entry} localEditor={localEditor} />}
+    {entry.sections && (
+      <div class="mt-5 divide-y divide-base-content/10 border-y border-base-content/10" {...editList(itemPath("sections"), "project-section", localEditor)}>
+        {entry.sections.map((section, i) => (
+          <section class="flex gap-4 py-5">
+            <span aria-hidden="true" class="pt-1 font-mono text-sm text-primary">{String(i + 1).padStart(2, "0")}</span>
+            <div class="min-w-0">
+              <h2 class="text-lg font-bold" {...editField(itemPath(`sections.${i}.title`), localEditor)}>{section.title}</h2>
+              <p class="mt-2 max-w-prose whitespace-pre-line break-words leading-relaxed text-base-content/85" {...editField(itemPath(`sections.${i}.text`), localEditor)}>{section.text}</p>
+            </div>
+          </section>
+        ))}
+      </div>
+    )}
+    {entry.id === "sparse-matrix-multiplication" && <Benchmark />}
+
+    {localEditor && !entry.link && (
+      <button type="button" class="btn btn-outline btn-sm mt-4" data-local-action data-new-link={itemPath("link")}>＋ 添加链接</button>
+    )}
+    {localEditor && !entry.photo && (
+      <button type="button" class="btn btn-outline btn-sm mt-4" data-local-action data-new-photo={itemPath("photo")}>＋ 添加照片</button>
+    )}
+    {!entry.screens && entry.link && (
+      <a href={entry.link.href} class="btn btn-outline btn-sm mt-4" {...editLink(itemPath("link.label"), itemPath("link.href"), localEditor)}>
+        {entry.link.label}
+        <Icon name="lucide:arrow-up-right" class="h-4 w-4" aria-hidden="true" />
+      </a>
+    )}
     {entry.photo && (
       <figure class="mt-5 max-w-lg">
         <img
@@ -73,52 +107,12 @@ const groupVisible = isPathVisible("/project");
           loading="lazy"
           decoding="async"
           class="h-auto w-full rounded-lg"
+          {...editImage(itemPath("photo.src"), localEditor)}
         />
-        <figcaption class="mt-2 text-sm text-base-content/75">{entry.photo.caption}</figcaption>
+        <figcaption class="mt-2 text-sm text-base-content/75" {...editField(itemPath("photo.caption"), localEditor)}>{entry.photo.caption}</figcaption>
       </figure>
     )}
   </Card>
-
-  {localEditor && (
-    <Card class="px-5 py-6 sm:px-8 sm:py-7">
-      <details class="rounded-lg border border-base-content/15 bg-base-200 p-4">
-        <summary class="cursor-pointer font-semibold">编辑这项作品</summary>
-        <form action={editorPath} method="post" data-astro-reload class="mt-3 grid gap-3">
-          <input type="hidden" name="id" value={entry.id} />
-          <input type="hidden" name="revision" value={projectRevision(entry)} />
-          {projectFields.map(({ name, label, maxLength }) => (
-            <label class="grid gap-1 text-sm font-medium">
-              {label}
-              {name === "summary" || name === "detail" ? (
-                <textarea
-                  name={name}
-                  maxlength={maxLength}
-                  required={name === "summary"}
-                  rows={name === "summary" ? 2 : 4}
-                  class="textarea textarea-bordered w-full"
-                >{entry[name] ?? ""}</textarea>
-              ) : (
-                <input
-                  name={name}
-                  maxlength={maxLength}
-                  required
-                  value={entry[name]}
-                  class="input input-bordered w-full"
-                />
-              )}
-            </label>
-          ))}
-          <div class="flex flex-wrap items-center gap-3">
-            <button type="submit" class="btn btn-primary btn-sm">保存到本地</button>
-            <small>改动写回项目文件，可在 Git 中查看。</small>
-          </div>
-        </form>
-      </details>
-      <p id={`saved-${entry.id}`} role="status" class="mt-3 hidden scroll-mt-28 text-sm font-medium target:block">
-        已保存到本地。
-      </p>
-    </Card>
-  )}
 
   <Card class="px-5 py-6 sm:px-8 sm:py-7">
     <div class="flex flex-wrap items-center justify-between gap-3">
