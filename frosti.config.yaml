@@ -41,13 +41,8 @@ site:
           target: _self
         - id: documentation
           text: 学习笔记
-          href: /blog/category/学习笔记 
+          href: /blog/category/学习笔记
           svg: "material-symbols:stylus-note"
-          target: _self
-        - id: examples
-          text: Examples
-          href: /blog/category/Examples
-          svg: "material-symbols:deployed-code-outline"
           target: _self
     - id: project
       text: 作品
@@ -106,4 +101,3 @@ user:
         ariaLabel: X 主页
         title: X
         svg: "ri:twitter-x-line"
-  
