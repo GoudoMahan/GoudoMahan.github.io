@@ -44,6 +44,182 @@
       }
     ]
   },
+  "tools": {
+    "title": "常用工具",
+    "more": "全部工具",
+    "toolGroups": [
+      {
+        "title": "OJ 与算法竞赛",
+        "toolsList": [
+          {
+            "label": "洛谷",
+            "mark": "洛",
+            "note": "中文题库与信息学竞赛训练",
+            "href": "https://www.luogu.com.cn/",
+            "pinned": true,
+            "hidden": false
+          },
+          {
+            "label": "Virtual Judge",
+            "mark": "VJ",
+            "note": "聚合多站题目，组织虚拟比赛",
+            "href": "https://vjudge.net/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "AtCoder",
+            "mark": "At",
+            "note": "日本算法竞赛与历届真题",
+            "href": "https://atcoder.jp/",
+            "pinned": true,
+            "hidden": false
+          },
+          {
+            "label": "Codeforces",
+            "mark": "CF",
+            "note": "参加比赛、补题与查阅题解",
+            "href": "https://codeforces.com/",
+            "pinned": true,
+            "hidden": false
+          },
+          {
+            "label": "牛客竞赛",
+            "mark": "牛",
+            "note": "高校竞赛、练习赛与多校训练",
+            "href": "https://ac.nowcoder.com/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "LibreOJ",
+            "mark": "LO",
+            "note": "信息学竞赛题库与专题训练",
+            "href": "https://loj.ac/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "计蒜客",
+            "mark": "蒜",
+            "note": "算法课程、练习与比赛",
+            "href": "https://www.jisuanke.com/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "SPOJ",
+            "mark": "SP",
+            "note": "国际编程题库与在线评测",
+            "href": "https://www.spoj.com/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "UOJ",
+            "mark": "U",
+            "note": "算法题库与比赛",
+            "href": "https://uoj.ac/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "Universal Cup",
+            "mark": "UC",
+            "note": "高校程序设计组队训练赛",
+            "href": "https://ucup.ac/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "ACMOJ",
+            "mark": "AC",
+            "note": "上海交通大学在线评测平台",
+            "href": "https://acm.sjtu.edu.cn/OnlineJudge/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "ICPC",
+            "mark": "IC",
+            "note": "国际大学生程序设计竞赛官网",
+            "href": "https://icpc.global/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "力扣",
+            "mark": "力",
+            "note": "算法练习、题单与周赛",
+            "href": "https://leetcode.cn/",
+            "pinned": false,
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "title": "邦多利",
+        "toolsList": [
+          {
+            "label": "Bestdori!",
+            "mark": "B!",
+            "note": "游戏卡牌、歌曲、活动与谱面资料",
+            "href": "https://bestdori.com/",
+            "pinned": true,
+            "hidden": false
+          },
+          {
+            "label": "角色生日表",
+            "mark": "生",
+            "note": "按日期查阅角色生日 · BanG Dream! Wiki",
+            "href": "https://bandori.fandom.com/wiki/Birthday",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "邦多利 Live 资料库",
+            "mark": "Live",
+            "note": "演出日程、出演者与唱片发售记录",
+            "href": "https://bandori.fans/zh-Hans",
+            "pinned": true,
+            "hidden": false
+          },
+          {
+            "label": "全国邦群地图",
+            "mark": "图",
+            "note": "按地区查找邦多利同好群",
+            "href": "https://maps.popipa.top/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "邦邦抽选统计",
+            "mark": "抽",
+            "note": "查看演出抽选统计",
+            "href": "https://e.bandori.live/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "SeatView",
+            "mark": "席",
+            "note": "按场馆和座位查看现场视角",
+            "href": "https://seat.genchi.top/zh/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "BDON 角色资料",
+            "mark": "BD",
+            "note": "查阅角色档案与人物信息",
+            "href": "https://bdon.yatta.moe/info/characters",
+            "pinned": true,
+            "hidden": false
+          }
+        ]
+      }
+    ]
+  },
   "about": {
     "title": "关于",
     "heading": "关于Mo_Han136",

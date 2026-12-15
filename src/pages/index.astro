@@ -4,7 +4,7 @@ import Card from "@/components/temple/Card.astro";
 import { videos } from "@/content/clips.json";
 import { novelSeries, novelWorks } from "@/content/novel";
 import { projectEntries, projectHref } from "@/content/projects";
-import { home, projects } from "@/content/site-pages.json";
+import { home, projects, tools } from "@/content/site-pages.json";
 import { isPathVisible, isVisible, visibleItems } from "@/content/visibility";
 import { homeActionKey } from "@/content/visibilityKeys";
 import { isLocalEditor } from "@/integration/projectEditor";
@@ -79,6 +79,14 @@ const picks = home.picks.flatMap((pick, index) => {
 });
 const pickPath = (index: number, field: string) =>
   pagePath("home", `picks.${index}.${field}`);
+const pins = tools.toolGroups
+  .flatMap((group, g) =>
+    group.toolsList.map((tool, i) => ({
+      ...tool,
+      field: pagePath("tools", `toolGroups.${g}.toolsList.${i}`),
+    })),
+  )
+  .filter((t) => t.pinned && !t.hidden);
 const articleDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Shanghai",
   year: "numeric",
@@ -192,6 +200,24 @@ const articleDate = new Intl.DateTimeFormat("en-CA", {
     </dialog>
   )}
 
+  {isVisible("block:home/tools") && (
+    <Card class="px-5 py-5 sm:px-8 sm:py-6">
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <h2 class="text-xl font-bold sm:text-2xl" {...editField(pagePath("tools","title"),localEditor)}>{tools.title}</h2>
+        <a href="/tools/" class="flex items-center gap-1 text-sm font-semibold hover:underline">
+          <span {...editField(pagePath("tools","more"),localEditor)}>{tools.more}</span>
+          <Icon name="lucide:arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+      <div class="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3">
+        {pins.map(t=><a href={t.href} target="_blank" rel="noopener noreferrer" title={t.note} class="flex min-w-0 items-center gap-2 rounded-lg py-2 text-sm font-semibold hover:bg-base-200 hover:text-primary">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-xs font-bold text-primary" {...editField(t.field+".mark",localEditor)}>{t.mark}</span>
+          <span class="break-words" {...editLink(t.field+".label",t.field+".href",localEditor)}>{t.label}</span>
+        </a>)}
+      </div>
+      {localEditor && <a class="edit-tools btn btn-sm mt-2" href="/tools/">管理工具与首页推荐</a>}
+    </Card>
+  )}
   {isVisible("block:home/recent") && articles.length > 0 && (
     <Card class="px-5 py-6 sm:px-8 sm:py-7">
       <section aria-labelledby="articles-title">
@@ -228,6 +254,7 @@ const articleDate = new Intl.DateTimeFormat("en-CA", {
 </BaseLayout>
 
 <style>
+  :global(html:not(.inplace-on)) .edit-tools {display:none}
   .home-hero {
     background: #101c29;
   }

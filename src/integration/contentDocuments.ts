@@ -43,6 +43,25 @@ const captionedImage = z.object({
 });
 
 const pages = z.object({
+  tools: z.object({
+    title: requiredText,
+    more: requiredText,
+    toolGroups: z.array(
+      z.object({
+        title: requiredText,
+        toolsList: z.array(
+          z.object({
+            label: requiredText,
+            mark: requiredText,
+            note: text,
+            href: text.url().regex(/^https?:\/\//i, "请输入完整网站地址"),
+            pinned: z.boolean(),
+            hidden: z.boolean(),
+          }),
+        ),
+      }),
+    ),
+  }),
   home: bio.extend({
     description: text,
     picksTitle: requiredText,

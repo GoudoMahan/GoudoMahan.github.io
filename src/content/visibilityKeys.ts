@@ -89,6 +89,7 @@ export const WIDGET_UNITS = [
 export const BLOCK_UNITS = [
   { key: "block:home/hero", label: "首页 · 头像与简介" },
   { key: "block:home/projects", label: "首页 · 精选作品" },
+  { key: "block:home/tools", label: "首页 · 常用工具" },
   { key: "block:home/recent", label: "首页 · 最近文章" },
   { key: "block:about/profile", label: "关于 · 头像与简介" },
   { key: "block:about/keywords", label: "关于 · 个人关键词" },

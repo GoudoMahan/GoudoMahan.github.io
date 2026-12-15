@@ -1,0 +1,72 @@
+---
+import Card from "@/components/temple/Card.astro";
+import { tools } from "@/content/site-pages.json";
+import { isLocalEditor } from "@/integration/projectEditor";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { editField, editLink, editList } from "@/utils/editable";
+import { pagePath } from "@/utils/editPaths";
+
+const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
+---
+<BaseLayout title={tools.title} description="按分类浏览常用的第三方网站与工具。">
+  <Card class="px-5 py-6 sm:px-8">
+    <a href="/" class="text-sm hover:underline">← 首页</a>
+    <h1 class="mt-2 text-3xl font-extrabold" {...editField(pagePath("tools","title"),localEditor)}>{tools.title}</h1>
+    <p class="mt-2 text-sm opacity-75">第三方网站将在新标签页打开。</p>
+  </Card>
+  <div class="grid gap-4" {...editList(pagePath("tools","toolGroups"),"tool-group",localEditor)}>
+    {tools.toolGroups.map((group,g)=>{
+      const base=pagePath("tools",`toolGroups.${g}`);
+      if(!localEditor && !group.toolsList.some(t=>!t.hidden)) return null;
+      return <Card class="tool-section px-5 py-6 sm:px-8">
+        <h2 class="mb-4 text-xl font-bold sm:text-2xl" {...editField(base+".title",localEditor)}>{group.title}</h2>
+        <ul class="tool-list grid gap-3 sm:grid-cols-2" {...editList(base+".toolsList","tool-entry",localEditor)}>
+          {group.toolsList.map((t,i)=>{
+            if(!localEditor && t.hidden) return null;
+            const field=base+".toolsList."+i;
+            return <li class:list={["tool min-w-0 rounded-xl bg-base-200/70",{"hidden-tool":t.hidden}]}>
+              <a href={t.href} target="_blank" rel="noopener noreferrer" class="flex h-full items-center gap-3 rounded-xl p-4 hover:bg-primary/5 hover:text-primary">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-sm font-bold text-primary" {...editField(field+".mark",localEditor)}>{t.mark}</span>
+                <span class="min-w-0 grow break-words">
+                  <strong {...editLink(field+".label",field+".href",localEditor)}>{t.label}</strong>
+                  <span class="mt-1 block text-sm opacity-75" {...editField(field+".note",localEditor)}>{t.note||new URL(t.href).hostname}</span>
+                </span>
+                <span aria-hidden="true" class="opacity-60">↗</span>
+              </a>
+              {localEditor && <div class="flags">
+                <button data-local-action data-tool-flag={field+".pinned"} aria-pressed={t.pinned} class="btn btn-sm">{t.pinned?"★ 已推荐":"☆ 首页推荐"}</button>
+                <button data-local-action data-tool-flag={field+".hidden"} aria-pressed={t.hidden} class="btn btn-sm">{t.hidden?"已隐藏 · 恢复":"隐藏"}</button>
+              </div>}
+            </li>
+          })}
+        </ul>
+        {localEditor && <button class="btn btn-sm mt-3" data-local-action data-append-item>＋ 添加工具</button>}
+      </Card>
+    })}
+  </div>
+  {localEditor && <button class="btn btn-sm" data-local-action data-append-item>＋ 添加分类</button>}
+  {localEditor && <dialog id="inplace-tool" class="inplace-dialog">
+    <form id="inplace-tool-form" method="dialog">
+      <h2>添加工具</h2>
+      <label>网址<input type="url" name="href" placeholder="https://" required /></label>
+      <label>名称<input name="label" placeholder="默认使用域名" /></label>
+      <label>图标文字<input name="mark" maxlength="4" placeholder="默认使用首字" /></label>
+      <label>用途<input name="note" placeholder="默认显示域名" /></label>
+      <label><input type="checkbox" name="pinned" /> 首页推荐</label>
+      <div class="inplace-actions">
+        <button type="button" data-close>取消</button>
+        <button type="submit">添加</button>
+      </div>
+    </form>
+  </dialog>}
+</BaseLayout>
+<style>
+  :global(html:not(.inplace-on)) .hidden-tool, :global(html:not(.inplace-on)) .flags {display:none}
+  :global(html.inplace-on) .tool-list {grid-template-columns:1fr}
+  :global(html.inplace-on) .tool, :global(html.inplace-on .tool-section) {padding-top:3rem}
+  :global(html.inplace-on) .tool a {height:auto}
+  .flags {display:flex; gap:.5rem; padding:0 1rem 1rem}
+  .flags [aria-pressed=true] {color:var(--color-primary)}
+  #inplace-tool {margin:auto;max-height:85vh;overflow:auto}
+  #inplace-tool input[type=checkbox] {width:1rem;height:1rem}
+</style>

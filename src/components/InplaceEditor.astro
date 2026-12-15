@@ -136,6 +136,7 @@
   let toastTimer = 0;
 
   const templates: Record<string, () => unknown> = {
+    "tool-group":()=>({title:"新分类",toolsList:[]}),
     action: () => ({ label: "新按钮", href: "/", icon: "" }),
     keyword: () => ({ title: "新关键词", text: "" }),
     skill: () => ({ name: "新技能", icon: "lucide:code-2", color: "#3d64a7" }),
@@ -689,6 +690,14 @@
     if (!list) return;
     const binding = list.dataset.editList ?? "";
     if (action === "add") {
+      if(list.dataset.editTemplate==="tool-entry"){
+        const form=document.querySelector<HTMLFormElement>("#inplace-tool-form")!;
+        form.reset();
+        form.dataset.binding=binding;
+        form.dataset.index=String(list.children.length);
+        openDialog("inplace-tool");
+        return;
+      }
       const template = templates[list.dataset.editTemplate ?? ""];
       if (!template) {
         toast("这个列表暂不支持新增。", "error");
@@ -753,7 +762,10 @@
       event.preventDefault();
       hideBars();
       try {
-        if (control.hasAttribute("data-pick-open")) {
+        if(control.dataset.toolFlag){
+          const binding=control.dataset.toolFlag;
+          await commit([binding],(m,path)=>m.set(path(binding),control.getAttribute("aria-pressed")!=="true"),{reload:true});
+        } else if (control.hasAttribute("data-pick-open")) {
           document.querySelector<HTMLFormElement>("#inplace-picks-form")?.reset();
           openDialog("inplace-picks");
         }
@@ -885,6 +897,17 @@
     const errorBox = form.querySelector("[role=alert]");
     errorBox?.remove();
     try {
+      if(form.id==="inplace-tool-form"){
+        const binding=form.dataset.binding!;
+        const href=String(data.get("href")).trim();
+        const host=new URL(href).hostname.replace(/^www\./,"");
+        const label=String(data.get("label")).trim()||host;
+        const mark=String(data.get("mark")).trim()||Array.from(label)[0].toUpperCase();
+        const note=String(data.get("note")).trim()||host;
+        await commit([binding],(m,path)=>m.insert(path(binding),Number(form.dataset.index),{href,label,mark,note,pinned:data.has("pinned"),hidden:false}),{reload:true});
+        closeDialog("inplace-tool");
+        return;
+      }
       if(form.id==="inplace-picks-form"){
         const selected=data.getAll("pick").map(String);
         const {home}=JSON.parse((await load("pages")).source) as {home:{picks:{id:string}[]}};
