@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import AnimeShelf from "@/components/AnimeShelf.astro";
 import Card from "@/components/temple/Card.astro";
 import { videos } from "@/content/clips.json";
 import { novelSeries, novelWorks } from "@/content/novel";
@@ -181,6 +182,7 @@ const articleDate = new Intl.DateTimeFormat("en-CA", {
       </section>
     </Card>
   )}
+  {isVisible("block:home/anime") && isPathVisible("/anime/") && <AnimeShelf compact />}
   {localEditor && (
     <dialog id="inplace-picks" class="inplace-dialog" aria-labelledby="picker-heading">
       <form id="inplace-picks-form" method="dialog">
