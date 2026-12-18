@@ -49,6 +49,16 @@ site:
       href: /project
       svg: "material-symbols:code-blocks-outline"
       target: _self
+    - id: tools
+      text: 工具
+      href: /tools/
+      svg: "lucide:wrench"
+      target: _self
+    - id: anime
+      text: 追番
+      href: /anime/
+      svg: "lucide:tv"
+      target: _self
     - id: friend
       text: 友链
       href: /friend

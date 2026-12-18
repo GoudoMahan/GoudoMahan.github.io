@@ -1,0 +1,157 @@
+---
+import Card from "@/components/temple/Card.astro";
+import { type Anime, demo, entries, statuses } from "@/content/anime";
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const watching = entries.filter((row) => row.status === "在看");
+const rows = compact ? watching.slice(0, 4) : entries;
+const series = [
+  ...new Set(entries.flatMap((row) => (row.series ? [row.series] : []))),
+];
+const ratings = entries.flatMap((row) => (row.rating ? [row.rating] : []));
+const stats = [
+  ["在看", watching.length],
+  ["已看完", entries.filter((row) => row.status === "已完结").length],
+  ["已记录集数", entries.reduce((sum, row) => sum + (row.watched ?? 0), 0)],
+  [
+    "平均评分",
+    ratings.length
+      ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1)
+      : "—",
+  ],
+];
+const name = (row: Anime) => [row.title, row.season].filter(Boolean).join(" ");
+const statusText = (status: string) =>
+  status === "已完结" ? "已看完" : status;
+const progress = (row: Anime) =>
+  row.watched === undefined
+    ? statusText(row.status)
+    : row.total
+      ? `${row.watched} / ${row.total} 话`
+      : `已看 ${row.watched} 话`;
+---
+{(!compact || entries.length>0) && (
+<Card class="px-5 py-6 sm:px-8">
+<section data-shelf>
+  <header class="flex items-baseline justify-between gap-2 flex-wrap">
+    {compact ? <h2 class="text-xl font-bold sm:text-2xl">{rows.length ? "最近在看" : "我的追番"}</h2> : <h1 class="text-3xl font-extrabold">我的追番</h1>}
+    {demo && <small class="text-secondary">本地预览 · 示例数据</small>}
+    {compact && <a href="/anime/" class="text-sm font-semibold hover:underline">全部追番 →</a>}
+  </header>
+  {!compact && !rows.length && <p class="mt-5 opacity-70">暂时没有公开的追番记录。</p>}
+  {!compact && rows.length>0 && <>
+    <dl class="my-6 grid grid-cols-4 border-y border-base-content/10 py-4">
+      {stats.map(([label,value])=><div class="text-center"><dt class="text-xs opacity-75">{label}</dt><dd class="text-xl sm:text-2xl font-bold tabular-nums">{value}</dd></div>)}
+    </dl>
+    <form class="flex flex-wrap gap-2" role="search">
+      <div class="flex w-full flex-wrap gap-1 mb-2">
+        {["全部",...statuses].map(status=><button type="button" class="btn btn-sm btn-ghost" data-status={status} aria-pressed={status==="全部"}>{statusText(status)}</button>)}
+      </div>
+      <input type="search" class="input input-sm input-bordered grow min-w-0 w-full sm:w-36" aria-label="搜索番名或系列" placeholder="搜索番名或系列" />
+      {!!series.length && <select name="series" class="select select-bordered select-sm min-w-0 max-w-[55%]" aria-label="系列">
+        <option value="">全部系列</option>{series.map(s=><option>{s}</option>)}
+      </select>}
+      <select name="sort" class="select select-bordered select-sm" aria-label="排序">
+        <option value="recent">最近观看</option><option value="rating">评分从高到低</option><option value="title">按番名</option>
+      </select>
+    </form>
+    <p class="mt-4 text-sm opacity-70" aria-live="polite"><span data-count>{rows.length}</span> 部作品</p>
+    <div hidden data-empty class="py-6 text-center">没有匹配的作品。<button class="link ml-2">清空筛选</button></div>
+  </>}
+  {rows.length>0 && <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+    {rows.map((row,i)=><li data-series={row.series} data-state={row.status} data-rating={row.rating} data-title={name(row)} class="min-w-0">
+      <button type="button" class="block w-full text-left group">
+        <span class="poster" style={`--hue:${[203,12,252,161,216,323,37,187][i%8]}`} aria-hidden="true">
+          <b>{row.title.slice(0,8)}</b>
+          {row.cover && <img src={row.cover} alt="" loading="lazy" width="300" height="400" />}
+          {!compact && <small>{statusText(row.status)}</small>}
+        </span>
+        <strong class="mt-2 block truncate group-hover:text-primary" title={name(row)}>{name(row)}</strong>
+        <span class="text-xs tabular-nums">{progress(row)} {row.rating && <span class="text-primary font-bold">★ {row.rating}</span>}</span>
+        {row.status==="在看" && row.total && row.watched!==undefined && <progress class="progress progress-primary block h-1 w-full mt-2" aria-label="观看进度" value={row.watched} max={row.total} />}
+      </button>
+      <dialog aria-label={name(row)} class="rounded-2xl bg-base-100 text-base-content w-11/12 max-w-md p-6 shadow-xl">
+        <form method="dialog" class="float-right"><button aria-label="关闭" class="btn btn-circle btn-sm btn-ghost">✕</button></form>
+        <h2 class="text-xl font-bold break-words">{name(row)}</h2>
+        <p class="my-3 text-sm">{statusText(row.status)} {row.watched!==undefined && " · "+progress(row)} {row.rating && ` · ★ ${row.rating} / 10`}</p>
+        {row.finished && <p class="text-sm opacity-75">看完于 {row.finished}</p>}
+        {row.review && <p class="mt-4 whitespace-pre-wrap break-words leading-7">{row.review}</p>}
+        {row.series && <a class="block link mt-5" href={"/anime/?series="+encodeURIComponent(row.series)}>查看「{row.series}」系列 →</a>}
+        {row.url && <a class="btn btn-primary btn-sm mt-5" href={row.url} target="_blank" rel="noopener noreferrer">去 B 站观看 ↗</a>}
+      </dialog>
+    </li>)}
+  </ul>}
+</section>
+</Card>
+)}
+<style>
+  [aria-pressed=true] { @apply bg-primary text-primary-content; }
+  dialog::backdrop { background:#08102599; backdrop-filter:blur(4px) }
+  .poster {
+    display:grid; place-items:center; position:relative; overflow:hidden;
+    aspect-ratio:3/4; border-radius:.6rem; color:white;
+    background: radial-gradient(circle at 73% 32%,#fff3bd 0 11%,transparent 11.5%),
+      linear-gradient(165deg,transparent 60%,#10234155 60.3% 68%,#10234188 68.3%),
+      linear-gradient(15deg,hsl(var(--hue) 56% 24%),hsl(var(--hue) 50% 64%) 72%,#ffffff99);
+    background-color:hsl(var(--hue) 65% 70%);
+  }
+  .poster b {writing-mode:vertical-rl; font:700 clamp(16px,2vw,23px)/1.3 "Songti SC",SimSun,serif; letter-spacing:.1em; margin-right:38%; text-shadow:0 1px 5px #0005}
+  .poster img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .poster small {position:absolute; bottom:.5rem; left:.5rem; background:#101828cc; border-radius:.3rem; padding:.1rem .45rem; font-size:.75rem}
+  @media (prefers-reduced-motion:no-preference) {
+    .poster {transition:transform .2s}
+    button:hover .poster {transform:translateY(-3px)}
+  }
+</style>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const shelf = document.querySelector<HTMLElement>("[data-shelf]");
+    const list = shelf?.querySelector("ul");
+    if (!shelf || !list) return;
+    const cards = Array.from(list.querySelectorAll("li"));
+    for (const card of cards) {
+      const cover = card.querySelector("img");
+      if (cover) {
+        cover.onerror = () => cover.remove();
+        if (cover.complete && !cover.naturalWidth) cover.remove();
+      }
+      const dialog = card.querySelector("dialog");
+      card.querySelector("button")?.addEventListener("click",()=>dialog?.showModal());
+    }
+    const form = shelf.querySelector<HTMLFormElement>("form[role=search]");
+    if (!form) return;
+    const search = form.querySelector("input")!;
+    const series = form.querySelector<HTMLSelectElement>("[name=series]");
+    const sort = form.querySelector<HTMLSelectElement>("[name=sort]")!;
+    const tabs = form.querySelectorAll("button");
+    const empty = shelf.querySelector<HTMLElement>("[data-empty]")!;
+    const count = shelf.querySelector("[data-count]")!;
+    let status = "全部";
+    if (series) series.value = new URLSearchParams(location.search).get("series") || "";
+    function update() {
+      for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.status===status));
+      const term = search.value.trim().toLowerCase();
+      const sorted = [...cards];
+      if (sort.value==="rating") sorted.sort((a,b)=>Number(b.dataset.rating||0)-Number(a.dataset.rating||0));
+      if (sort.value==="title") sorted.sort((a,b)=>(a.dataset.title||"").localeCompare(b.dataset.title||"","zh-CN"));
+      let matches=0;
+      for (const card of sorted) {
+        const d=card.dataset;
+        card.hidden = (status!=="全部" && d.state!==status) || Boolean(series?.value && series.value!==d.series) ||
+          ![d.title,d.series].some(value=>value?.toLowerCase().includes(term));
+        if (!card.hidden) matches++;
+      }
+      list?.replaceChildren(...sorted);
+      empty.hidden = matches>0;
+      count.textContent=String(matches);
+    }
+    for (const tab of tabs) tab.onclick=()=>{ status=tab.dataset.status||"全部"; update(); };
+    form.onsubmit=event=>event.preventDefault();
+    form.oninput=update;
+    empty.querySelector("button")!.onclick=()=>{form.reset();status="全部";update();search.focus();};
+    update();
+  });
+</script>

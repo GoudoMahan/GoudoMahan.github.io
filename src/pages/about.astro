@@ -25,6 +25,8 @@ import {
 } from "@/utils/editPaths";
 
 const localEditor = import.meta.env.DEV && isLocalEditor(Astro.url.hostname);
+// 编辑时保留纯文本，静态页面用 br 避免 HTML 压缩合并换行。
+const lines = (text: string) => (localEditor ? [text] : text.split(/\r\n?|\n/));
 const actions = visibleItems(about.actions, (action) =>
   aboutActionKey(action.label),
 ).filter((action) => isPathVisible(action.href));
@@ -61,7 +63,7 @@ const competitions = visibleItems(about.competitions, (period) =>
         </div>
         <div class="flex-1 text-center md:text-left">
           <h1 class="text-3xl md:text-4xl font-bold mb-2" {...editField(pagePath("about", "name"), localEditor)}>{about.name}</h1>
-          <p class="text-xl text-base-content/80 mb-4" {...editField(pagePath("about", "education"), localEditor)}>{about.education}</p>
+          <p class="whitespace-pre-line text-xl text-base-content/80 mb-4" {...editField(pagePath("about", "education"), localEditor)}>{lines(about.education).map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
           <div
             class="flex flex-wrap gap-3 justify-center md:justify-start mb-6"
             {...editList(pageListPath("about", "actions"), "action", localEditor)}
@@ -83,7 +85,7 @@ const competitions = visibleItems(about.competitions, (period) =>
               </a>
             ))}
           </div>
-          <p class="whitespace-pre-line text-base-content/80" {...editField(pagePath("about", "bio"), localEditor)}>{about.bio}</p>
+          <p class="whitespace-pre-line text-base-content/80" {...editField(pagePath("about", "bio"), localEditor)}>{lines(about.bio).map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
         </div>
       </section>
       )}
@@ -101,7 +103,7 @@ const competitions = visibleItems(about.competitions, (period) =>
           {keywords.map((keyword) => (
             <div class="card bg-base-200 p-5">
               <h3 class="font-bold mb-2" {...editField(keywordPath(keyword.title, "title"), localEditor)}>{keyword.title}</h3>
-              <p class="whitespace-pre-line text-base-content/80" {...editField(keywordPath(keyword.title, "text"), localEditor)}>{keyword.text}</p>
+              <p class="whitespace-pre-line text-base-content/80" {...editField(keywordPath(keyword.title, "text"), localEditor)}>{lines(keyword.text).map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
             </div>
           ))}
         </div>

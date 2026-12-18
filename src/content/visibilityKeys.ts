@@ -54,6 +54,7 @@ export const PAGE_UNITS = [
     path: "/blog/search",
     route: "/blog/search",
   },
+  { key: "page:anime", label: "追番", path: "/anime", route: "/anime" },
   { key: "page:novel", label: "小说专栏首页", path: "/novel", route: "/novel" },
 ] as const;
 
@@ -68,6 +69,7 @@ export const PAGE_COMPONENTS: Record<string, string> = {
   "page:blog/categories": "src/pages/blog/categories.astro",
   "page:blog/tags": "src/pages/blog/tags.astro",
   "page:blog/search": "src/pages/blog/search.astro",
+  "page:anime": "src/pages/anime.astro",
   "page:novel": "src/pages/novel/index.astro",
 };
 
@@ -89,6 +91,7 @@ export const WIDGET_UNITS = [
 export const BLOCK_UNITS = [
   { key: "block:home/hero", label: "首页 · 头像与简介" },
   { key: "block:home/projects", label: "首页 · 精选作品" },
+  { key: "block:home/anime", label: "首页 · 最近在看" },
   { key: "block:home/tools", label: "首页 · 常用工具" },
   { key: "block:home/recent", label: "首页 · 最近文章" },
   { key: "block:about/profile", label: "关于 · 头像与简介" },
