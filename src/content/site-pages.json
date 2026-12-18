@@ -154,6 +154,46 @@
             "href": "https://leetcode.cn/",
             "pinned": false,
             "hidden": false
+          },
+          {
+            "label": "OI Wiki",
+            "mark": "OI",
+            "note": "查阅算法、数据结构与竞赛知识",
+            "href": "https://oi-wiki.org/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "XCPCIO",
+            "mark": "XC",
+            "note": "ICPC 系列赛事榜单可视化工具",
+            "href": "https://xcpcio.com/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "CPC Finder",
+            "mark": "查",
+            "note": "查询程序设计竞赛选手成绩",
+            "href": "https://cpcfinder.com/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "OIerDb",
+            "mark": "奖",
+            "note": "按姓名、学校或地区查询信息学竞赛获奖记录",
+            "href": "https://www.xn--vuqs4zq3d.com/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "ACMer.info 群组",
+            "mark": "群",
+            "note": "查找赛事、训练和技术交流群",
+            "href": "https://acmer.info/groups",
+            "pinned": false,
+            "hidden": false
           }
         ]
       },
@@ -214,6 +254,88 @@
             "note": "查阅角色档案与人物信息",
             "href": "https://bdon.yatta.moe/info/characters",
             "pinned": true,
+            "hidden": false
+          },
+          {
+            "label": "BanG Dream! 官网",
+            "mark": "B",
+            "note": "查看企划新闻、演出日程与音乐发行信息",
+            "href": "https://bang-dream.com/",
+            "pinned": false,
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "title": "动画与演出",
+        "toolsList": [
+          {
+            "label": "AniLive 放映室",
+            "mark": "播",
+            "note": "查看当前直播与转播列表",
+            "href": "https://anilive.nekoss.cn/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "AniLive 资料库",
+            "mark": "库",
+            "note": "查阅多媒体企划、专辑与活动资料，先阅读用户协议",
+            "href": "https://anilive-library.nekoss.cn/user-agreement",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "虹之咲活动室",
+            "mark": "虹",
+            "note": "虹之咲学园学园偶像同好会的生放送与字幕资源",
+            "href": "https://nijigaku.club/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "伊蕾娜的小旅宿",
+            "mark": "旅",
+            "note": "《魔女之旅》角色图鉴、互动问答与小游戏",
+            "href": "https://magus.elaina.vin/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "彼岸之外",
+            "mark": "彼",
+            "note": "《魔女之旅》同人视觉小说官网",
+            "href": "https://elaina.nekopixel.me/",
+            "pinned": false,
+            "hidden": false
+          }
+        ]
+      },
+      {
+        "title": "地图与探访",
+        "toolsList": [
+          {
+            "label": "Anitabi 动画巡礼地图",
+            "mark": "巡",
+            "note": "按作品或地点查找动画场景的现实取景地",
+            "href": "https://www.anitabi.cn/map",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "街机地图",
+            "mark": "机",
+            "note": "查找附近的街机厅与音游机台",
+            "href": "https://map.bemanicn.com/",
+            "pinned": false,
+            "hidden": false
+          },
+          {
+            "label": "纽博格林北环地图",
+            "mark": "弯",
+            "note": "逐弯查看赛道照片、海拔变化与弯道名称的由来",
+            "href": "https://jjying.com/nurburgring/",
+            "pinned": false,
             "hidden": false
           }
         ]
