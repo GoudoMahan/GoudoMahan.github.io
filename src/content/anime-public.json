@@ -1,4 +1,863 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {
+      "title": "恶女不才 虽然我是不完美恶女 请多关照",
+      "status": "已完结",
+      "season": "分P合集",
+      "finished": "2026-10-21",
+      "watched": 11,
+      "total": 11,
+      "rating": 9,
+      "url": "https://www.bilibili.com/video/BV1iKnv6mERH"
+    },
+    {
+      "title": "女主角？圣女？不，我是全能女仆！",
+      "status": "已完结",
+      "season": "分P合集",
+      "finished": "2026-09-19",
+      "watched": 12,
+      "total": 12,
+      "url": "https://www.bilibili.com/video/BV1cq7x6RE6B"
+    },
+    {
+      "title": "与你相恋到生命尽头",
+      "status": "已完结",
+      "season": "分P合集",
+      "finished": "2026-10-21",
+      "watched": 11,
+      "url": "https://www.bilibili.com/video/BV1Bdec6WELK"
+    },
+    {
+      "title": "凉宫春日的忧郁",
+      "status": "已完结",
+      "series": "凉宫春日",
+      "total": 28,
+      "rating": 10,
+      "url": "https://www.bilibili.com/bangumi/play/ss1057"
+    },
+    {
+      "title": "凉宫春日的消失",
+      "status": "已完结",
+      "series": "凉宫春日",
+      "rating": 10
+    },
+    {
+      "title": "精灵使的剑舞",
+      "status": "已完结"
+    },
+    {
+      "title": "转生恶女的黑历史",
+      "status": "已完结"
+    },
+    {
+      "title": "学园孤岛",
+      "status": "已完结",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss2592"
+    },
+    {
+      "title": "落第骑士英雄谭",
+      "status": "已完结",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss2743"
+    },
+    {
+      "title": "OVERLORD",
+      "status": "已完结",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss2576"
+    },
+    {
+      "title": "转生成蜘蛛又怎样！",
+      "status": "已完结",
+      "total": 24,
+      "url": "https://www.bilibili.com/bangumi/play/ss36167"
+    },
+    {
+      "title": "漆黑的子弹",
+      "status": "已完结",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss4181"
+    },
+    {
+      "title": "关于我转生变成史莱姆这档事",
+      "status": "已完结",
+      "total": 24,
+      "url": "https://www.bilibili.com/bangumi/play/ss25739"
+    },
+    {
+      "title": "直至魔女消逝",
+      "status": "已完结",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss91777"
+    },
+    {
+      "title": "打了300年的史莱姆",
+      "status": "已完结",
+      "total": 12,
+      "rating": 5,
+      "url": "https://www.bilibili.com/bangumi/play/ss38229"
+    },
+    {
+      "title": "异世界舅舅",
+      "status": "已完结",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss42105"
+    },
+    {
+      "title": "因为太怕痛就全点防御力了",
+      "status": "已完结",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss29358"
+    },
+    {
+      "title": "无名记忆",
+      "status": "已完结",
+      "total": 12,
+      "rating": 9,
+      "url": "https://www.bilibili.com/bangumi/play/ss47559"
+    },
+    {
+      "title": "转生成为了只有乙女游戏破灭Flag的邪恶大小姐",
+      "status": "已完结",
+      "series": "转生恶役",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss33055"
+    },
+    {
+      "title": "沉默魔女",
+      "status": "已完结",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss102015"
+    },
+    {
+      "title": "世界顶尖的暗杀者转生为异世界贵族",
+      "status": "已完结",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss39481"
+    },
+    {
+      "title": "超时空辉夜姬！",
+      "status": "已完结"
+    },
+    {
+      "title": "反派千金Lv99 ~我是隐藏BOSS但我可不是魔王~",
+      "status": "已完结"
+    },
+    {
+      "title": "我们不可能成为恋人！绝对不行。(※似乎可行！？)",
+      "status": "已完结"
+    },
+    {
+      "title": "明明只是暗杀者，我的面板数值却比勇者还要强",
+      "status": "已完结",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss112542"
+    },
+    {
+      "title": "最弱无败的神装机龙",
+      "status": "在看",
+      "season": "分P合集",
+      "watched": 1,
+      "total": 12,
+      "url": "https://www.bilibili.com/video/BV1ps411V79B"
+    },
+    {
+      "title": "声之形",
+      "status": "已完结",
+      "season": "第1季",
+      "url": "https://www.bilibili.com/bangumi/play/ss12116"
+    },
+    {
+      "title": "转生大作战",
+      "status": "已完结",
+      "season": "剧场版：转生大作战",
+      "series": "转生恶役",
+      "total": 1,
+      "url": "https://www.bilibili.com/bangumi/play/ss103893"
+    },
+    {
+      "title": "名侦探柯南：百万美元的五棱星",
+      "status": "已完结",
+      "season": "百万美元的五棱星",
+      "series": "名侦探柯南",
+      "total": 1,
+      "url": "https://www.bilibili.com/bangumi/play/ss47750"
+    },
+    {
+      "title": "名侦探柯南：黑铁的鱼影",
+      "status": "已完结",
+      "season": "剧场版26",
+      "series": "名侦探柯南",
+      "url": "https://www.bilibili.com/bangumi/play/ss44698"
+    },
+    {
+      "title": "名侦探柯南：零的执行人",
+      "status": "已完结",
+      "season": "名侦探柯南：零的执行人",
+      "series": "名侦探柯南",
+      "total": 1,
+      "url": "https://www.bilibili.com/bangumi/play/ss47265"
+    },
+    {
+      "title": "名侦探柯南：万圣节的新娘",
+      "status": "已完结",
+      "season": "剧场版25",
+      "series": "名侦探柯南",
+      "total": 1,
+      "url": "https://www.bilibili.com/bangumi/play/ss44141"
+    },
+    {
+      "title": "恋爱游戏世界对路人角色很不友好",
+      "status": "已完结",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss41591"
+    },
+    {
+      "title": "十万个冷笑话 第二季",
+      "status": "已完结",
+      "series": "十万个冷笑话",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss661"
+    },
+    {
+      "title": "十万个冷笑话 第一季",
+      "status": "已完结",
+      "series": "十万个冷笑话",
+      "total": 8,
+      "url": "https://www.bilibili.com/bangumi/play/ss660"
+    },
+    {
+      "title": "属性咖啡厅",
+      "status": "已完结",
+      "finished": "2026-10-21",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss6432"
+    },
+    {
+      "title": "魔女与使魔",
+      "status": "在看",
+      "total": 25,
+      "url": "https://www.bilibili.com/bangumi/play/ss91466"
+    },
+    {
+      "title": "我的妹妹不可能那么可爱 第一季",
+      "status": "在看",
+      "series": "我的妹妹不可能那么可爱",
+      "total": 16,
+      "url": "https://www.bilibili.com/bangumi/play/ss2660"
+    },
+    {
+      "title": "散华礼弥",
+      "status": "在看",
+      "total": 14,
+      "url": "https://www.bilibili.com/bangumi/play/ss710"
+    },
+    {
+      "title": "飞翔的魔女",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss5617"
+    },
+    {
+      "title": "星之梦",
+      "status": "在看",
+      "total": 5,
+      "url": "https://www.bilibili.com/bangumi/play/ss5045"
+    },
+    {
+      "title": "终将成为你",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss25622"
+    },
+    {
+      "title": "自称贤者弟子的贤者",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss40154"
+    },
+    {
+      "title": "英雄教室（僅限港澳台地區）",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss45555"
+    },
+    {
+      "title": "转生王女与天才千金的魔法革命",
+      "status": "已完结",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss44468"
+    },
+    {
+      "title": "间谍教室",
+      "status": "在看",
+      "total": 24,
+      "url": "https://www.bilibili.com/bangumi/play/ss44485"
+    },
+    {
+      "title": "不當哥哥了！（僅限港澳台地區）",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss44493"
+    },
+    {
+      "title": "出租女友（僅限港澳台地區）",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss33865"
+    },
+    {
+      "title": "杖与剑的魔剑谭",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss68545"
+    },
+    {
+      "title": "FORTUNE ARTERIAL -赤之约定-",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss996"
+    },
+    {
+      "title": "夏日口袋",
+      "status": "在看",
+      "total": 26,
+      "url": "https://www.bilibili.com/bangumi/play/ss91723"
+    },
+    {
+      "title": "冰菓",
+      "status": "在看",
+      "total": 23,
+      "url": "https://www.bilibili.com/bangumi/play/ss3398"
+    },
+    {
+      "title": "为美好的世界献上爆焰！",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss46508"
+    },
+    {
+      "title": "青之箱",
+      "status": "在看",
+      "total": 25,
+      "url": "https://www.bilibili.com/bangumi/play/ss48690"
+    },
+    {
+      "title": "只有我不存在的城市",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss3096"
+    },
+    {
+      "title": "日常",
+      "status": "在看",
+      "total": 26,
+      "url": "https://www.bilibili.com/bangumi/play/ss844"
+    },
+    {
+      "title": "AIR",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss1816"
+    },
+    {
+      "title": "小林家的龙女仆",
+      "status": "在看",
+      "total": 14,
+      "url": "https://www.bilibili.com/bangumi/play/ss5800"
+    },
+    {
+      "title": "小凉宫春日的忧郁",
+      "status": "在看",
+      "total": 25,
+      "url": "https://www.bilibili.com/bangumi/play/ss4735"
+    },
+    {
+      "title": "刀剑神域",
+      "status": "在看",
+      "total": 25,
+      "url": "https://www.bilibili.com/bangumi/play/ss4452"
+    },
+    {
+      "title": "来自风平浪静的明天",
+      "status": "在看",
+      "total": 26,
+      "url": "https://www.bilibili.com/bangumi/play/ss441"
+    },
+    {
+      "title": "境界的彼方",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss3365"
+    },
+    {
+      "title": "请问您今天要来点兔子吗？",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss191"
+    },
+    {
+      "title": "珈百璃的堕落",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss5793"
+    },
+    {
+      "title": "街角魔族",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss28007"
+    },
+    {
+      "title": "天使降临到我身边",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss26291"
+    },
+    {
+      "title": "中二病也要谈恋爱！",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss4340"
+    },
+    {
+      "title": "堀与宫村",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss36198"
+    },
+    {
+      "title": "四月是你的谎言",
+      "status": "在看",
+      "total": 22,
+      "url": "https://www.bilibili.com/bangumi/play/ss1699"
+    },
+    {
+      "title": "恋爱小行星",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss29350"
+    },
+    {
+      "title": "NEW GAME!",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss5027"
+    },
+    {
+      "title": "雏子的笔记",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss5993"
+    },
+    {
+      "title": "如果她的旗帜被折断了",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss4201"
+    },
+    {
+      "title": "神渴望着游戏。",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss47548"
+    },
+    {
+      "title": "野生的大魔王出现了！",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss112978"
+    },
+    {
+      "title": "琉璃的宝石",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss102014"
+    },
+    {
+      "title": "薰香花朵凛然绽放",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss102173"
+    },
+    {
+      "title": "古城荆棘王",
+      "status": "在看",
+      "total": 1,
+      "url": "https://www.bilibili.com/bangumi/play/ss27812"
+    },
+    {
+      "title": "小城日常",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss99644"
+    },
+    {
+      "title": "坂本日常",
+      "status": "在看",
+      "total": 22,
+      "url": "https://www.bilibili.com/bangumi/play/ss76122"
+    },
+    {
+      "title": "欢迎来到日本，妖精小姐。",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss106968"
+    },
+    {
+      "title": "新人炼金术师的店铺经营",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss43153"
+    },
+    {
+      "title": "突击莉莉 BOUQUET",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss34413"
+    },
+    {
+      "title": "星梦手记",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss5486"
+    },
+    {
+      "title": "龙与虎",
+      "status": "在看",
+      "total": 26,
+      "url": "https://www.bilibili.com/bangumi/play/ss1672"
+    },
+    {
+      "title": "末日后酒店",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss90684"
+    },
+    {
+      "title": "摇滚乃是淑女的爱好",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss91776"
+    },
+    {
+      "title": "魔王2099",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss68583"
+    },
+    {
+      "title": "死神少爷与黑女仆",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss38722"
+    },
+    {
+      "title": "约会大作战",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss4188"
+    },
+    {
+      "title": "明日酱的水手服",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss40530"
+    },
+    {
+      "title": "悲喜渔生",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss48686"
+    },
+    {
+      "title": "Angel Beats!",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss959"
+    },
+    {
+      "title": "总之就是非常可爱",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss34230"
+    },
+    {
+      "title": "玉子市场",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss4262"
+    },
+    {
+      "title": "我们的重制人生",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss38865"
+    },
+    {
+      "title": "老夫老妻重返青春",
+      "status": "在看",
+      "total": 11,
+      "url": "https://www.bilibili.com/bangumi/play/ss47558"
+    },
+    {
+      "title": "虚构推理",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss29366"
+    },
+    {
+      "title": "弱势角色友崎君",
+      "status": "在看",
+      "total": 14,
+      "url": "https://www.bilibili.com/bangumi/play/ss36165"
+    },
+    {
+      "title": "与变成了异世界美少女的好友一起冒险",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss40516"
+    },
+    {
+      "title": "偶像大师",
+      "status": "在看",
+      "total": 25,
+      "url": "https://www.bilibili.com/bangumi/play/ss2684"
+    },
+    {
+      "title": "紫罗兰永恒花园",
+      "status": "在看",
+      "total": 14,
+      "url": "https://www.bilibili.com/bangumi/play/ss21542"
+    },
+    {
+      "title": "物理魔法使-马修-",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss44861"
+    },
+    {
+      "title": "金牌得主",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss76133"
+    },
+    {
+      "title": "地。-关于地球的运动-",
+      "status": "在看",
+      "total": 25,
+      "url": "https://www.bilibili.com/bangumi/play/ss48688"
+    },
+    {
+      "title": "暂停！智序重组",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss45980"
+    },
+    {
+      "title": "乒乓",
+      "status": "在看",
+      "total": 11,
+      "url": "https://www.bilibili.com/bangumi/play/ss192"
+    },
+    {
+      "title": "鹿乃子乃子乃子虎视眈眈",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss48923"
+    },
+    {
+      "title": "胆大党",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss48744"
+    },
+    {
+      "title": "亚托莉 -我挚爱的时光-",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss48029"
+    },
+    {
+      "title": "CLANNAD",
+      "status": "在看",
+      "total": 23,
+      "url": "https://www.bilibili.com/bangumi/play/ss1177"
+    },
+    {
+      "title": "魔法少女与邪恶曾经敌对。",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss48032"
+    },
+    {
+      "title": "亦叶亦花",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss48040"
+    },
+    {
+      "title": "ALDNOAH.ZERO",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss4090"
+    },
+    {
+      "title": "月刊少女野崎君",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss53"
+    },
+    {
+      "title": "白沙的水族馆",
+      "status": "在看",
+      "total": 24,
+      "url": "https://www.bilibili.com/bangumi/play/ss38955"
+    },
+    {
+      "title": "少女☆歌剧 Revue Starlight",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss24622"
+    },
+    {
+      "title": "22/7",
+      "status": "在看",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss29109"
+    },
+    {
+      "title": "葬送的芙莉莲",
+      "status": "在看",
+      "total": 28,
+      "url": "https://www.bilibili.com/bangumi/play/ss46089"
+    },
+    {
+      "title": "伪恋",
+      "status": "在看",
+      "total": 20,
+      "url": "https://www.bilibili.com/bangumi/play/ss1573"
+    },
+    {
+      "title": "声优广播的台前幕后",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss47560"
+    },
+    {
+      "title": "莱莎的炼金工房～常暗女王与秘密藏身处～",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss45502"
+    },
+    {
+      "title": "极速方程式",
+      "status": "在看",
+      "total": 52,
+      "url": "https://www.bilibili.com/bangumi/play/ss1781"
+    },
+    {
+      "title": "变形金刚 领袖之证 第一季（中文版）",
+      "status": "在看",
+      "series": "变形金刚 领袖之证",
+      "total": 27,
+      "url": "https://www.bilibili.com/bangumi/play/ss6179"
+    },
+    {
+      "title": "里亚德录大地",
+      "status": "在看",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss40134"
+    },
+    {
+      "title": "湾岸MIDNIGHT",
+      "status": "在看",
+      "total": 26,
+      "url": "https://www.bilibili.com/bangumi/play/ss3262"
+    },
+    {
+      "title": "我，要成为双马尾。",
+      "status": "已完结",
+      "season": "TV",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss324"
+    },
+    {
+      "title": "前桥魔女",
+      "status": "已完结",
+      "season": "TV",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss91100"
+    },
+    {
+      "title": "迷途之子!!!!!",
+      "status": "已完结",
+      "season": "It's MyGO!!!!!",
+      "series": "BanG Dream!",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss73077"
+    },
+    {
+      "title": "百武装战记",
+      "status": "已完结",
+      "season": "TV",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss3463"
+    },
+    {
+      "title": "赛马娘 芦毛灰姑娘",
+      "status": "已完结",
+      "season": "芦毛灰姑娘",
+      "series": "赛马娘",
+      "total": 23,
+      "url": "https://www.bilibili.com/bangumi/play/ss91812"
+    },
+    {
+      "title": "平凡职业造就世界最强",
+      "status": "已完结",
+      "season": "TV",
+      "total": 14,
+      "url": "https://www.bilibili.com/bangumi/play/ss27995"
+    },
+    {
+      "title": "魔法少女小圆",
+      "status": "已完结",
+      "season": "TV",
+      "series": "魔法少女小圆",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss2539"
+    },
+    {
+      "title": "颂乐人偶",
+      "status": "已完结",
+      "season": "Ave Mujica",
+      "series": "BanG Dream!",
+      "total": 13,
+      "url": "https://www.bilibili.com/bangumi/play/ss73081"
+    },
+    {
+      "title": "恶魔之谜",
+      "status": "已完结",
+      "season": "TV版",
+      "total": 12,
+      "url": "https://www.bilibili.com/bangumi/play/ss4205"
+    },
+    {
+      "title": "86-不存在的战区-",
+      "status": "已完结",
+      "rating": 10,
+      "url": "https://www.bilibili.com/bangumi/play/ss38442"
+    },
+    {
+      "title": "上伊那牡丹，醉姿如百合",
+      "status": "已完结",
+      "season": "分P合集",
+      "finished": "2026-10-04",
+      "watched": 5,
+      "total": 13,
+      "url": "https://www.bilibili.com/video/BV1jVdEBQE9B"
+    }
+  ]
 }
